@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Project | αccelerate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS — αlpha game center
+           ===================================================================== */
+        :root {
+            --bg-void: #000000;
+            --bg-glass: rgba(10, 10, 14, 0.78);
+            --bg-glass-strong: rgba(12, 12, 18, 0.92);
+            --border-subtle: rgba(255, 255, 255, 0.14);
+            --accent: #ff6ec7;
+            --accent-soft: rgba(255, 110, 199, 0.18);
+            --accent-glow: rgba(255, 110, 199, 0.42);
+            --text-primary: #ffffff;
+            --text-muted: #9b9ba6;
+            --danger: #ff4d6d;
+            --cyan: #7ce8ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            touch-action: none;
+        }
+
+        #appShell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 20%, rgba(255, 110, 199, 0.08), transparent 55%), #000000;
+        }
+
+        #sceneCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        /* =====================================================================
+           RACE HUD & CINEMA MODE
+           ===================================================================== */
+        .race-hud {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .race-hud.hidden {
+            display: none;
+        }
+
+        #appShell.is-cinema .race-hud-chrome {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .hud-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .hud-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .glass-pill {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 7px 12px;
+            display: flex;
+            flex-direction: column;
+            min-width: 78px;
+        }
+
+        .hud-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .hud-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+        }
+
+        .hud-value.accent {
+            color: var(--accent);
+        }
+
+        .hud-btn {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(12px);
+            color: var(--text-primary);
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .hud-btn:hover, .hud-btn.is-active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: #ffffff;
+        }
+
+        .hud-bottom {
+            position: absolute;
+            bottom: 14px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .meters-box {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
+            padding: 10px 14px;
+            width: min(330px, 56vw);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meter-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meter-meta {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .meter-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .meter-nitro {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #ff6ec7, #ffc2e8);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .meter-hull {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #52d6ff, #c9f4ff);
+        }
+
+        .meter-hull.low {
+            background: linear-gradient(90deg, #ff3355, #ff99aa);
+        }
+
+        /* Cinema floating restore bar */
+        .cinema-restore {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 40;
+            display: none;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        #appShell.is-cinema .cinema-restore {
+            display: flex;
+        }
+
+        #appShell.is-cinema:hover .cinema-restore,
+        #appShell.is-cinema .cinema-restore:focus-within {
+            opacity: 1;
+        }
+
+        /* Touch controls */
+        .touch-bar {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 15;
+            display: none;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        @media (pointer: coarse), (max-width: 780px) {
+            .touch-bar {
+                display: flex;
+            }
+            .hud-bottom {
+                bottom: 74px;
+            }
+        }
+
+        .touch-btn {
+            flex: 1;
+            min-height: 48px;
+            border-radius: 13px;
+            background: var(--bg-glass-strong);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .touch-btn.accent {
+            border-color: rgba(255, 110, 199, 0.65);
+            background: rgba(255, 110, 199, 0.16);
+        }
+
+        .touch-btn.is-pressed {
+            background: rgba(255, 110, 199, 0.36);
+            border-color: var(--accent);
+        }
+
+        /* Toast */
+        .toast {
+            position: absolute;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: var(--bg-glass-strong);
+            border: 1px solid rgba(255, 110, 199, 0.65);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .toast.visible {
+            opacity: 1;
+        }
+
+        /* =====================================================================
+           3D HANGAR / SHIP SELECTOR OVERLAY
+           ===================================================================== */
+        .hangar-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px;
+            background: linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.12) 48%, rgba(0,0,0,0.86) 100%);
+            pointer-events: none;
+        }
+
+        .hangar-overlay.hidden {
+            display: none;
+        }
+
+        .hangar-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .hangar-brand h1 {
+            font-size: clamp(22px, 3.6vw, 32px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hangar-brand h1 span {
+            color: var(--accent);
+        }
+
+        .hangar-brand p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .hangar-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex: 1;
+            margin: 12px 0;
+        }
+
+        .ship-dossier {
+            width: min(350px, 92vw);
+            background: var(--bg-glass-strong);
+            border: 1px solid rgba(255, 110, 199, 0.36);
+            border-radius: 18px;
+            padding: 18px;
+            backdrop-filter: blur(14px);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .dossier-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .dossier-team-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .team-logo-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .team-logo-box svg {
+            width: 24px;
+            height: 24px;
+            display: block;
+        }
+
+        .team-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .team-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .team-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ship-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            border: 1px solid rgba(255, 110, 199, 0.45);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .ship-accent-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .ship-name {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .ship-role {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .stat-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-line {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .stat-line-top {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .stat-track {
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .hangar-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-launch {
+            flex: 1;
+            padding: 11px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #000000;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-launch:hover {
+            background: #ff8ad2;
+            box-shadow: 0 0 22px var(--accent-glow);
+        }
+
+        .hangar-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* 10-ship dock */
+        .ship-dock {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            gap: 6px;
+            background: var(--bg-glass-strong);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 8px;
+            backdrop-filter: blur(14px);
+            pointer-events: auto;
+        }
+
+        @media (max-width: 920px) {
+            .hangar-body {
+                flex-direction: column;
+                justify-content: flex-end;
+                align-items: stretch;
+            }
+            .ship-dossier {
+                width: 100%;
+            }
+            .ship-dock {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+
+        .ship-slot {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 11px;
+            padding: 7px 6px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+        }
+
+        .ship-slot:hover {
+            border-color: rgba(255, 110, 199, 0.5);
+            color: #ffffff;
+        }
+
+        .ship-slot.is-selected {
+            border-color: var(--accent);
+            background: rgba(255, 110, 199, 0.18);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .ship-slot-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .ship-slot-logo {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1px 0;
+        }
+
+        .ship-slot-logo svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .circuit-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .circuit-select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 8px 10px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .circuit-select:focus,
+        .circuit-select:hover {
+            border-color: var(--accent);
+        }
+
+        .circuit-select option {
+            background: #0b0b0f;
+            color: #ffffff;
+        }
+
+        .hangar-options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .mode-toggle-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 8px 10px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .mode-toggle-btn:hover {
+            border-color: rgba(255, 110, 199, 0.5);
+            color: #ffffff;
+        }
+
+        .mode-toggle-btn.is-on {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: #ffffff;
+        }
+
+        /* =====================================================================
+           IN-GAME RADIO WIDGET (HANGAR + RACE HUD)
+           ===================================================================== */
+        .radio-widget {
+            background: var(--bg-glass-strong);
+            border: 1px solid rgba(255, 110, 199, 0.36);
+            backdrop-filter: blur(14px);
+            border-radius: 14px;
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 245px;
+            max-width: 340px;
+            pointer-events: auto;
+        }
+
+        .radio-widget.compact {
+            min-width: 230px;
+            max-width: 310px;
+        }
+
+        .radio-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .radio-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .radio-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .radio-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .radio-artist {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .radio-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .radio-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            border-radius: 9px;
+            padding: 4px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .radio-btn:hover, .radio-btn.is-active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .radio-vol {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+            height: 4px;
+        }
+
+        .radio-vol-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            min-width: 32px;
+            text-align: right;
+        }
+
+        .ship-slot-name {
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* =====================================================================
+           PAUSE / FINISH / WRECKED MODAL
+           ===================================================================== */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.84);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            background: #0b0b0f;
+            border: 1px solid rgba(255, 110, 199, 0.45);
+            border-radius: 20px;
+            padding: 26px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.88), 0 0 38px rgba(255, 110, 199, 0.15);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .stat-box {
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-secondary {
+            padding: 11px 15px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+    </style>
+</head>
+<body>
+    <div id="appShell">
+        <canvas id="sceneCanvas"></canvas>
+
+        <!-- Dynamic Toast -->
+        <div class="toast" id="toastBanner">αccelerate</div>
+
+        <!-- Cinema Restore Controls -->
+        <div class="cinema-restore">
+            <button type="button" class="hud-btn" id="cinemaHudBtn">SHOW HUD</button>
+            <button type="button" class="hud-btn" id="cinemaFsBtn">⛶</button>
+        </div>
+
+        <!-- 3D HANGAR OVERLAY -->
+        <section class="hangar-overlay" id="hangarOverlay">
+            <header class="hangar-top">
+                <div class="hangar-brand">
+                    <h1>Project | <span>αccelerate</span></h1>
+                    <p>Arrastra para orbitar · 10 naves 3D · 6 circuitos · αccelerate Radio</p>
+                </div>
+                <div class="hud-group">
+                    <div class="radio-widget" id="hangarRadioWidget" aria-label="Radio del juego">
+                        <div class="radio-top">
+                            <span class="radio-badge">αccelerate Radio</span>
+                            <div class="radio-controls">
+                                <button type="button" class="radio-btn" id="radioPrevHangar" title="Anterior">◀</button>
+                                <button type="button" class="radio-btn is-active" id="radioPlayHangar" title="Play / Pause">❚❚</button>
+                                <button type="button" class="radio-btn" id="radioNextHangar" title="Siguiente">▶</button>
+                            </div>
+                        </div>
+                        <div class="radio-meta">
+                            <div class="radio-title" id="radioTitleHangar">EZ Mode</div>
+                            <div class="radio-artist" id="radioArtistHangar">Akira Complex</div>
+                        </div>
+                        <div class="radio-controls">
+                            <span class="hud-label">VOL</span>
+                            <input type="range" class="radio-vol" id="radioVolHangar" min="0" max="100" value="65" aria-label="Volumen de la radio">
+                            <span class="radio-vol-val" id="radioVolValHangar">65%</span>
+                        </div>
+                    </div>
+                    <div class="glass-pill">
+                        <span class="hud-label">Best Lap</span>
+                        <span class="hud-value accent" id="hangarBestLap">--.--</span>
+                    </div>
+                    <button type="button" class="hud-btn" id="hangarMuteBtn" aria-pressed="false">AUDIO: ON</button>
+                </div>
+            </header>
+
+            <div class="hangar-body">
+                <aside class="ship-dossier">
+                    <div class="dossier-header">
+                        <span class="ship-code" id="dossierCode">01 / 10</span>
+                        <span class="ship-accent-dot" id="dossierDot"></span>
+                    </div>
+                    <h2 class="ship-name" id="dossierName">Valkyrie Interceptor</h2>
+                    <div class="dossier-team-row">
+                        <div class="team-logo-box" id="dossierTeamLogo" aria-hidden="true"></div>
+                        <div class="team-meta">
+                            <span class="team-label">Escudería</span>
+                            <span class="team-name" id="dossierTeam">αlpha Dynamics</span>
+                        </div>
+                    </div>
+                    <p class="ship-role" id="dossierRole">Swept delta wings, twin rear pods, razor-sharp apex stability.</p>
+
+                    <div class="circuit-row">
+                        <label class="hud-label" for="circuitSelect">Circuit (6 Unique Tracks)</label>
+                        <select class="circuit-select" id="circuitSelect" aria-label="Select 3D circuit"></select>
+                    </div>
+
+                    <div class="hangar-options-grid">
+                        <div class="circuit-row">
+                            <label class="hud-label" for="lapsSelect">Vueltas</label>
+                            <select class="circuit-select" id="lapsSelect" aria-label="Select total laps">
+                                <option value="1">1 Vuelta</option>
+                                <option value="3" selected>3 Vueltas</option>
+                                <option value="5">5 Vueltas</option>
+                                <option value="7">7 Vueltas</option>
+                                <option value="10">10 Vueltas</option>
+                            </select>
+                        </div>
+                        <div class="circuit-row">
+                            <span class="hud-label">Modificadores</span>
+                            <button type="button" class="mode-toggle-btn" id="noDamageBtn" aria-pressed="false">SIN DAÑO: OFF</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="mode-toggle-btn" id="noObstaclesBtn" aria-pressed="false">SIN OBSTÁCULOS: OFF</button>
+
+                    <div class="stat-bars">
+                        <div class="stat-line">
+                            <div class="stat-line-top"><span>SPEED</span><span id="statSpeedVal">88</span></div>
+                            <div class="stat-track"><div class="stat-fill" id="statSpeedBar"></div></div>
+                        </div>
+                        <div class="stat-line">
+                            <div class="stat-line-top"><span>HANDLING</span><span id="statHandlingVal">86</span></div>
+                            <div class="stat-track"><div class="stat-fill" id="statHandlingBar"></div></div>
+                        </div>
+                        <div class="stat-line">
+                            <div class="stat-line-top"><span>BOOST</span><span id="statBoostVal">82</span></div>
+                            <div class="stat-track"><div class="stat-fill" id="statBoostBar"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="hangar-actions">
+                        <button type="button" class="btn-launch" id="launchRaceBtn">ENTER CIRCUIT</button>
+                    </div>
+                    <div class="hangar-hint">A/D Steer · W Boost · Space EMP · P Pause · R Restart</div>
+                </aside>
+            </div>
+
+            <div class="ship-dock" id="shipDock" role="tablist" aria-label="10 playable ships"></div>
+        </section>
+
+        <!-- RACE HUD -->
+        <div class="race-hud hidden" id="raceHud">
+            <header class="hud-top race-hud-chrome">
+                <div class="hud-group">
+                    <div class="glass-pill">
+                        <span class="hud-label">Pos</span>
+                        <span class="hud-value accent" id="hudPos">1 / 4</span>
+                    </div>
+                    <div class="glass-pill">
+                        <span class="hud-label">Lap</span>
+                        <span class="hud-value" id="hudLap">1 / 3</span>
+                    </div>
+                    <div class="glass-pill">
+                        <span class="hud-label">Lap Time</span>
+                        <span class="hud-value" id="hudLapTime">00.00</span>
+                    </div>
+                    <div class="glass-pill">
+                        <span class="hud-label">Best</span>
+                        <span class="hud-value" id="hudBestLap">--.--</span>
+                    </div>
+                </div>
+
+                <div class="hud-group">
+                    <div class="glass-pill">
+                        <span class="hud-label">Speed</span>
+                        <span class="hud-value" id="hudSpeed">0 KM/H</span>
+                    </div>
+                    <button type="button" class="hud-btn" id="hudMuteBtn" aria-pressed="false">AUDIO: ON</button>
+                    <button type="button" class="hud-btn" id="hudCinemaBtn">HUD</button>
+                    <button type="button" class="hud-btn" id="hudFsBtn">⛶</button>
+                    <button type="button" class="hud-btn" id="hudPauseBtn">PAUSE</button>
+                    <button type="button" class="hud-btn" id="hudRestartBtn">RESTART</button>
+                </div>
+            </header>
+
+            <div class="hud-bottom race-hud-chrome">
+                <div class="meters-box">
+                    <div class="meter-row">
+                        <div class="meter-meta"><span>NITRO</span><span id="nitroPct">100%</span></div>
+                        <div class="meter-track"><div class="meter-nitro" id="nitroBar"></div></div>
+                    </div>
+                    <div class="meter-row">
+                        <div class="meter-meta"><span>HULL</span><span id="hullPct">100%</span></div>
+                        <div class="meter-track"><div class="meter-hull" id="hullBar"></div></div>
+                    </div>
+                </div>
+
+                <div class="radio-widget compact" id="hudRadioWidget" aria-label="Radio en carrera">
+                    <div class="radio-top">
+                        <span class="radio-badge">Radio</span>
+                        <div class="radio-controls">
+                            <button type="button" class="radio-btn" id="radioPrevHud" title="Anterior">◀</button>
+                            <button type="button" class="radio-btn is-active" id="radioPlayHud" title="Play / Pause">❚❚</button>
+                            <button type="button" class="radio-btn" id="radioNextHud" title="Siguiente">▶</button>
+                        </div>
+                    </div>
+                    <div class="radio-meta">
+                        <div class="radio-title" id="radioTitleHud">EZ Mode</div>
+                        <div class="radio-artist" id="radioArtistHud">Akira Complex</div>
+                    </div>
+                    <div class="radio-controls">
+                        <span class="hud-label">VOL</span>
+                        <input type="range" class="radio-vol" id="radioVolHud" min="0" max="100" value="65" aria-label="Volumen de la radio">
+                        <span class="radio-vol-val" id="radioVolValHud">65%</span>
+                    </div>
+                </div>
+
+                <div class="glass-pill" style="min-width: 108px; text-align: right;">
+                    <span class="hud-label">EMP Pulse</span>
+                    <span class="hud-value accent" id="hudPulse">READY</span>
+                </div>
+            </div>
+
+            <div class="touch-bar race-hud-chrome">
+                <button type="button" class="touch-btn" id="touchLeft">LEFT</button>
+                <button type="button" class="touch-btn" id="touchRight">RIGHT</button>
+                <button type="button" class="touch-btn accent" id="touchBoost">NITRO</button>
+                <button type="button" class="touch-btn" id="touchPulse">EMP</button>
+            </div>
+        </div>
+
+        <!-- PAUSE / FINISH / WRECKED MODAL -->
+        <div class="modal-overlay hidden" id="modalOverlay">
+            <div class="modal-card">
+                <div class="hud-label" style="color: var(--accent);" id="modalEyebrow">PAUSED</div>
+                <h2 style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em;" id="modalTitle">Race Paused</h2>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;" id="modalSubtitle"></p>
+
+                <div class="stats-grid hidden" id="modalStats">
+                    <div class="stat-box">
+                        <div class="hud-label">Total Time</div>
+                        <div class="hud-value accent" id="statTotal">00.00</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="hud-label">Best Lap</div>
+                        <div class="hud-value" id="statBest">--.--</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="hud-label">Score</div>
+                        <div class="hud-value" id="statScore">0</div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-launch" id="modalPrimaryBtn">RESUME</button>
+                    <button type="button" class="btn-secondary" id="modalRestartBtn">RESTART</button>
+                    <button type="button" class="btn-secondary" id="modalHangarBtn">HANGAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. STORAGE & 10 PLAYABLE 3D SHIP DEFINITIONS
+           ===================================================================== */
+        const SHIP_STORAGE_KEY = 'alpha_slipstream_3d_ship_v1';
+        const CIRCUIT_STORAGE_KEY = 'alpha_slipstream_3d_circuit_v1';
+        const LAP_STORAGE_KEY = 'alpha_slipstream_3d_best_lap_v1';
+        const RACE_OPTS_STORAGE_KEY = 'alpha_slipstream_3d_opts_v1';
+        const RADIO_STORAGE_KEY = 'alpha_slipstream_3d_radio_v1';
+        const DEFAULT_LAPS = 3;
+        const TRACK_SEGMENTS = 240;
+        const TRACK_HALF_WIDTH = 13.5;
+
+        const CIRCUITS = [
+            {
+                id: 'alpha-grid',
+                name: '01 · Alpha Neon Grid',
+                fogColor: 0x05050b,
+                roadColor: 0x10121b,
+                railColor: 0xff6ec7,
+                archColor: 0x7ce8ff,
+                points: [
+                    [0, 0, 0],
+                    [95, 8, -120],
+                    [210, 22, -95],
+                    [270, 6, 40],
+                    [185, -10, 175],
+                    [65, 14, 150],
+                    [-45, 26, 225],
+                    [-195, 12, 165],
+                    [-240, -6, 10],
+                    [-135, 10, -115]
+                ]
+            },
+            {
+                id: 'helios-helix',
+                name: '02 · Helios Helix',
+                fogColor: 0x090603,
+                roadColor: 0x1b1610,
+                railColor: 0xffd166,
+                archColor: 0xff9f1c,
+                points: [
+                    [0, 0, 0],
+                    [130, 32, -80],
+                    [240, 58, 45],
+                    [165, 18, 195],
+                    [10, -16, 240],
+                    [-155, 28, 175],
+                    [-260, 62, 15],
+                    [-180, 20, -155],
+                    [-45, -10, -210]
+                ]
+            },
+            {
+                id: 'abyss-trench',
+                name: '03 · Abyss Trench',
+                fogColor: 0x02090d,
+                roadColor: 0x0d1b24,
+                railColor: 0x56cfe1,
+                archColor: 0x72efdd,
+                points: [
+                    [0, 0, 0],
+                    [110, -24, -140],
+                    [235, -38, -50],
+                    [210, 12, 120],
+                    [70, -28, 220],
+                    [-95, -42, 180],
+                    [-235, -14, 65],
+                    [-215, 18, -120],
+                    [-85, -18, -215]
+                ]
+            },
+            {
+                id: 'oni-chicanes',
+                name: '04 · Oni Chicanes',
+                fogColor: 0x0d0306,
+                roadColor: 0x1f0e14,
+                railColor: 0xff3b5c,
+                archColor: 0xff6ec7,
+                points: [
+                    [0, 0, 0],
+                    [80, 10, -110],
+                    [25, 24, -220],
+                    [180, 16, -260],
+                    [275, -6, -120],
+                    [155, 22, -10],
+                    [250, 34, 130],
+                    [95, 8, 230],
+                    [-85, 20, 150],
+                    [-195, 4, -35]
+                ]
+            },
+            {
+                id: 'nova-ringway',
+                name: '05 · Nova Ringway',
+                fogColor: 0x080410,
+                roadColor: 0x171126,
+                railColor: 0xc77dff,
+                archColor: 0xf78cff,
+                points: [
+                    [0, 0, 0],
+                    [165, 18, -145],
+                    [295, 36, 0],
+                    [175, 12, 175],
+                    [0, -12, 265],
+                    [-185, 24, 185],
+                    [-305, 42, -10],
+                    [-170, 14, -185]
+                ]
+            },
+            {
+                id: 'kronos-citadel',
+                name: '06 · Kronos Citadel',
+                fogColor: 0x05080d,
+                roadColor: 0x131a24,
+                railColor: 0x7ce8ff,
+                archColor: 0x9b8cff,
+                points: [
+                    [0, 0, 0],
+                    [120, 45, -135],
+                    [265, 68, -65],
+                    [295, 28, 95],
+                    [155, -14, 235],
+                    [-20, 34, 260],
+                    [-195, 64, 145],
+                    [-285, 24, -35],
+                    [-165, 40, -195]
+                ]
+            }
+        ];
+
+        const RADIO_TRACKS = [
+            { title: 'EZ Mode', artist: 'Akira Complex', file: 'Akira Complex - EZ Mode' },
+            { title: 'Bad Apple!! - REDALiCE Remix', artist: 'Alstroemeria Records, nomico, REDALiCE', file: 'Alstroemeria Records, nomico, REDALiCE - Bad Apple!! - REDALiCE Remix' },
+            { title: 'Depths', artist: 'aran', file: 'aran - Depths' },
+            { title: 'Sthenno', artist: 'BlackY', file: 'BlackY - Sthenno' },
+            { title: 'New Era', artist: 'Camellia', file: 'Camellia - New Era' },
+            { title: 'NUCLEAR-STAR', artist: 'Camellia', file: 'Camellia - NUCLEAR-STAR' },
+            { title: 'Comet Coaster', artist: 'DJ Noriken, aran', file: 'DJ Noriken, aran - Comet Coaster' },
+            { title: 'GOODTEK', artist: 'EBIMAYO', file: 'EBIMAYO - GOODTEK' },
+            { title: 'Piano Dance -Hana Fubuki-', artist: 'ETIA.', file: 'ETIA. - Piano Dance -Hana Fubuki-' },
+            { title: 'Devotion', artist: 'Juggernaut.', file: 'Juggernaut. - Devotion' },
+            { title: 'infomorph', artist: 'kamome sano', file: 'kamome sano - infomorph' },
+            { title: 'Crossroad [feat. Luschel] - PSYQUI Remix', artist: 'lapix, Luschel', file: 'lapix, Luschel - Crossroad [feat. Luschel] - PSYQUI Remix' },
+            { title: 'Gekka', artist: 'Nhato', file: 'Nhato - Gekka' },
+            { title: 'Hello World - Original Mix', artist: 'Nhato', file: 'Nhato - Hello World - Original Mix' },
+            { title: 'Tokyo Blue Pipe - Original Mix', artist: 'Nhato', file: 'Nhato - Tokyo Blue Pipe - Original Mix' },
+            { title: 'INFINITE ENERZY -Overdoze-', artist: 'Reku Mochizuki', file: 'Reku Mochizuki - INFINITE ENERZY -Overdoze-' },
+            { title: 'Crocus', artist: 'RiraN', file: 'RiraN - Crocus' },
+            { title: 'Querasis', artist: 'seatrus', file: 'seatrus - Querasis' },
+            { title: 'N3XTAGE', artist: 'Srav3R', file: 'Srav3R - N3XTAGE' },
+            { title: 'Sober', artist: 'Srav3R', file: 'Srav3R - Sober' },
+            { title: 'Sweetest', artist: 'T2Kazuya', file: 'T2Kazuya - Sweetest' },
+            { title: 'Midi Night Metropolitan Highway Zwei', artist: 'Takahiro Aoki, Invasion Of Chaos, ANKI', file: 'Takahiro Aoki, Invasion Of Chaos, ANKI - Midi Night Metropolitan Highway Zwei' },
+            { title: 'Knight Rider', artist: 'USAO', file: 'USAO - Knight Rider' }
+        ];
+
+        const SHIPS = [
+            {
+                id: 'valkyrie',
+                code: '01',
+                name: 'Valkyrie Interceptor',
+                team: 'αlpha Dynamics',
+                logo: 'wing',
+                role: 'Swept delta wings, twin rear pods, razor-sharp apex stability.',
+                accent: '#ff6ec7',
+                hullColor: 0x1a1c26,
+                trimColor: 0xff6ec7,
+                cockpitColor: 0x7ce8ff,
+                stats: { speed: 88, handling: 86, boost: 82 },
+                thrusterOffsets: [[-1.15, 0.1, -2.5], [1.15, 0.1, -2.5]]
+            },
+            {
+                id: 'aegis',
+                code: '02',
+                name: 'Aegis Bastion',
+                team: 'Ironclad Works',
+                logo: 'shield',
+                role: 'Wide armored catamaran hull with reinforced shield fins.',
+                accent: '#68d8ff',
+                hullColor: 0x182430,
+                trimColor: 0x68d8ff,
+                cockpitColor: 0xffd166,
+                stats: { speed: 78, handling: 84, boost: 90 },
+                thrusterOffsets: [[-1.95, 0.0, -2.2], [1.95, 0.0, -2.2]]
+            },
+            {
+                id: 'kunoichi',
+                code: '03',
+                name: 'Kunoichi Dart',
+                team: 'Kage Motors',
+                logo: 'blade',
+                role: 'Needle fuselage and forward canards built for surgical cornering.',
+                accent: '#ff4d8d',
+                hullColor: 0x1b1119,
+                trimColor: 0xff4d8d,
+                cockpitColor: 0xffa6d8,
+                stats: { speed: 94, handling: 92, boost: 74 },
+                thrusterOffsets: [[0, 0.05, -2.9]]
+            },
+            {
+                id: 'helios',
+                code: '04',
+                name: 'Helios Prism',
+                team: 'Solstice Racing',
+                logo: 'prism',
+                role: 'Octagonal crystal core flanked by floating solar vanes.',
+                accent: '#ffd166',
+                hullColor: 0x262116,
+                trimColor: 0xffd166,
+                cockpitColor: 0xffffff,
+                stats: { speed: 85, handling: 80, boost: 96 },
+                thrusterOffsets: [[-1.3, 0.2, -2.0], [1.3, 0.2, -2.0], [0, -0.4, -2.1]]
+            },
+            {
+                id: 'leviathan',
+                code: '05',
+                name: 'Leviathan Hauler',
+                team: 'Abyssal Heavy',
+                logo: 'trident',
+                role: 'Heavy twin-keel cruiser with quad exhausts and relentless thrust.',
+                accent: '#9b8cff',
+                hullColor: 0x171624,
+                trimColor: 0x9b8cff,
+                cockpitColor: 0xff6ec7,
+                stats: { speed: 82, handling: 70, boost: 98 },
+                thrusterOffsets: [[-1.45, 0.45, -2.6], [1.45, 0.45, -2.6], [-1.45, -0.45, -2.6], [1.45, -0.45, -2.6]]
+            },
+            {
+                id: 'zephyr',
+                code: '06',
+                name: 'Zephyr Glider',
+                team: 'AeroFlow Lab',
+                logo: 'chevron',
+                role: 'Curved gull wings and slender tail for effortless slipstream flow.',
+                accent: '#72efdd',
+                hullColor: 0x122224,
+                trimColor: 0x72efdd,
+                cockpitColor: 0xff6ec7,
+                stats: { speed: 90, handling: 95, boost: 78 },
+                thrusterOffsets: [[-0.85, 0.15, -2.4], [0.85, 0.15, -2.4]]
+            },
+            {
+                id: 'oni',
+                code: '07',
+                name: 'Oni Ronin',
+                team: 'Crimson Dojo',
+                logo: 'crest',
+                role: 'Asymmetric samurai crest with a katana wingtip blade.',
+                accent: '#ff3b5c',
+                hullColor: 0x221015,
+                trimColor: 0xff3b5c,
+                cockpitColor: 0xffd166,
+                stats: { speed: 92, handling: 88, boost: 85 },
+                thrusterOffsets: [[-1.1, 0.1, -2.3], [1.35, 0.25, -2.3]]
+            },
+            {
+                id: 'nova',
+                code: '08',
+                name: 'Nova Ring',
+                team: 'Orbital Syndicate',
+                logo: 'orbit',
+                role: 'Gyroscopic containment ring orbiting a central cockpit.',
+                accent: '#f78cff',
+                hullColor: 0x1a1426,
+                trimColor: 0xf78cff,
+                cockpitColor: 0x7ce8ff,
+                stats: { speed: 86, handling: 90, boost: 92 },
+                thrusterOffsets: [[0, 0, -2.2]]
+            },
+            {
+                id: 'phantom',
+                code: '09',
+                name: 'Phantom Wraith',
+                team: 'Null Vector',
+                logo: 'fang',
+                role: 'Stealth bat-wing silhouette with split thermal vents.',
+                accent: '#c77dff',
+                hullColor: 0x111116,
+                trimColor: 0xc77dff,
+                cockpitColor: 0xff6ec7,
+                stats: { speed: 95, handling: 85, boost: 84 },
+                thrusterOffsets: [[-1.7, 0.0, -2.1], [1.7, 0.0, -2.1]]
+            },
+            {
+                id: 'chronos',
+                code: '10',
+                name: 'Chronos Spire',
+                team: 'Epoch Horology',
+                logo: 'halo',
+                role: 'Inverted twin-prong lance crowned by a rotating halo.',
+                accent: '#56cfe1',
+                hullColor: 0x131b26,
+                trimColor: 0x56cfe1,
+                cockpitColor: 0xff6ec7,
+                stats: { speed: 93, handling: 89, boost: 94 },
+                thrusterOffsets: [[-0.9, 0.0, -2.7], [0.9, 0.0, -2.7]]
+            }
+        ];
+
+        function renderTeamLogo(ship) {
+            const c = ship.accent;
+            const glyphs = {
+                wing: `<path d="M12 3L21 19H15.5L12 12.5L8.5 19H3L12 3Z" fill="${c}"/>`,
+                shield: `<path d="M12 3L20 6.5V12.5C20 17.5 16.5 20.6 12 22C7.5 20.6 4 17.5 4 12.5V6.5L12 3Z" fill="none" stroke="${c}" stroke-width="2.2"/><path d="M12 7V17" stroke="${c}" stroke-width="2"/>`,
+                blade: `<path d="M12 2L15 14L12 22L9 14L12 2Z" fill="${c}"/><path d="M5 14H19" stroke="#ffffff" stroke-width="1.6"/>`,
+                prism: `<polygon points="12,3 21,12 12,21 3,12" fill="none" stroke="${c}" stroke-width="2"/><polygon points="12,7 17,12 12,17 7,12" fill="${c}"/>`,
+                trident: `<path d="M12 3V21M6 6V12C6 14.5 8.5 15.5 12 15.5C15.5 15.5 18 14.5 18 12V6" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+                chevron: `<path d="M4 16L12 5L20 16L16.5 18.5L12 11.5L7.5 18.5L4 16Z" fill="${c}"/>`,
+                crest: `<path d="M5 18C6 9 11 4 19 4C16 10 17 15 20 19L12 15L5 18Z" fill="${c}"/>`,
+                orbit: `<circle cx="12" cy="12" r="4" fill="${c}"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-28 12 12)" fill="none" stroke="#ffffff" stroke-width="1.7"/>`,
+                fang: `<path d="M3 7L12 11L21 7L17.5 19L12 14L6.5 19L3 7Z" fill="${c}"/>`,
+                halo: `<circle cx="12" cy="12" r="7.5" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/>`
+            };
+            const body = glyphs[ship.logo] || glyphs.wing;
+            return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+        }
+
+        /* =====================================================================
+           2. SYNTHESIZED WEB AUDIO ENGINE
+           ===================================================================== */
+        const AudioEngine = (() => {
+            let ctxAudio = null;
+            let oscMain = null;
+            let oscSub = null;
+            let filterNode = null;
+            let gainNode = null;
+            let muted = false;
+            let ready = false;
+
+            function init() {
+                if (ready) return;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                try {
+                    ctxAudio = new AudioCtx();
+                    oscMain = ctxAudio.createOscillator();
+                    oscSub = ctxAudio.createOscillator();
+                    filterNode = ctxAudio.createBiquadFilter();
+                    gainNode = ctxAudio.createGain();
+
+                    oscMain.type = 'sawtooth';
+                    oscSub.type = 'triangle';
+                    oscMain.frequency.value = 64;
+                    oscSub.frequency.value = 32;
+                    filterNode.type = 'lowpass';
+                    filterNode.frequency.value = 240;
+                    gainNode.gain.value = 0.0001;
+
+                    oscMain.connect(filterNode);
+                    oscSub.connect(filterNode);
+                    filterNode.connect(gainNode);
+                    gainNode.connect(ctxAudio.destination);
+
+                    oscMain.start();
+                    oscSub.start();
+                    ready = true;
+                } catch {
+                    ready = false;
+                }
+            }
+
+            function resume() {
+                init();
+                if (ctxAudio && ctxAudio.state === 'suspended') {
+                    ctxAudio.resume().catch(() => {});
+                }
+            }
+
+            function setMuted(nextMuted) {
+                muted = nextMuted;
+                if (gainNode && ctxAudio) {
+                    gainNode.gain.setTargetAtTime(muted ? 0.0001 : 0.03, ctxAudio.currentTime, 0.06);
+                }
+                const label = muted ? 'AUDIO: OFF' : 'AUDIO: ON';
+                document.getElementById('hangarMuteBtn').textContent = label;
+                document.getElementById('hudMuteBtn').textContent = label;
+                document.getElementById('hangarMuteBtn').setAttribute('aria-pressed', String(muted));
+                document.getElementById('hudMuteBtn').setAttribute('aria-pressed', String(muted));
+            }
+
+            function isMuted() { return muted; }
+
+            function updateEngine(ratio, boosting, active) {
+                if (!ready || !ctxAudio || !gainNode) return;
+                const now = ctxAudio.currentTime;
+                if (muted || !active) {
+                    gainNode.gain.setTargetAtTime(0.0001, now, 0.08);
+                    return;
+                }
+                const freq = 56 + ratio * 150 + (boosting ? 60 : 0);
+                oscMain.frequency.setTargetAtTime(freq, now, 0.06);
+                oscSub.frequency.setTargetAtTime(freq * 0.5, now, 0.06);
+                filterNode.frequency.setTargetAtTime(220 + ratio * 950 + (boosting ? 550 : 0), now, 0.08);
+                gainNode.gain.setTargetAtTime(boosting ? 0.055 : 0.03, now, 0.08);
+            }
+
+            function tone(freqStart, freqEnd, duration, type, vol) {
+                if (muted || !ctxAudio) return;
+                const now = ctxAudio.currentTime;
+                const osc = ctxAudio.createOscillator();
+                const gain = ctxAudio.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, now);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.02);
+                osc.connect(gain);
+                gain.connect(ctxAudio.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.03);
+            }
+
+            return {
+                resume,
+                setMuted,
+                isMuted,
+                updateEngine,
+                playBoost: () => tone(210, 680, 0.24, 'sine', 0.1),
+                playGate: () => { tone(523, 784, 0.12, 'triangle', 0.08); setTimeout(() => tone(784, 1046, 0.14, 'triangle', 0.08), 55); },
+                playPulse: () => tone(440, 62, 0.32, 'sawtooth', 0.12),
+                playImpact: () => tone(150, 34, 0.22, 'square', 0.13),
+                playLap: (finalLap) => {
+                    const seq = finalLap ? [440, 554, 659, 880] : [440, 659];
+                    seq.forEach((f, i) => setTimeout(() => tone(f, f * 1.03, 0.18, 'triangle', 0.08), i * 75));
+                }
+            };
+        })();
+
+        /* =====================================================================
+           2B. IN-GAME RADIO ENGINE (./musica/ CONTINUOUS PLAYBACK)
+           ===================================================================== */
+        const RadioEngine = (() => {
+            const audio = new Audio();
+            audio.preload = 'auto';
+            audio.crossOrigin = 'anonymous';
+
+            let index = 0;
+            let volume = 0.65;
+            let playing = true;
+            let extIdx = 0;
+            const exts = ['.mp3', '.ogg', '.flac', '.wav', '.m4a'];
+
+            function loadRadioPrefs() {
+                try {
+                    const raw = localStorage.getItem(RADIO_STORAGE_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (Number.isInteger(parsed?.index) && parsed.index >= 0 && parsed.index < RADIO_TRACKS.length) {
+                        index = parsed.index;
+                    }
+                    if (typeof parsed?.volume === 'number' && Number.isFinite(parsed.volume)) {
+                        volume = Math.max(0, Math.min(1, parsed.volume));
+                    }
+                    if (typeof parsed?.playing === 'boolean') {
+                        playing = parsed.playing;
+                    }
+                } catch {}
+            }
+
+            function saveRadioPrefs() {
+                try {
+                    localStorage.setItem(RADIO_STORAGE_KEY, JSON.stringify({ index, volume, playing }));
+                } catch {}
+            }
+
+            function syncUi() {
+                const track = RADIO_TRACKS[index] || RADIO_TRACKS[0];
+                const pct = Math.round(volume * 100);
+                const playIcon = playing ? '❚❚' : '▶';
+
+                ['Hangar', 'Hud'].forEach((suffix) => {
+                    const titleEl = document.getElementById(`radioTitle${suffix}`);
+                    const artistEl = document.getElementById(`radioArtist${suffix}`);
+                    const volInput = document.getElementById(`radioVol${suffix}`);
+                    const volVal = document.getElementById(`radioVolVal${suffix}`);
+                    const playBtn = document.getElementById(`radioPlay${suffix}`);
+
+                    if (titleEl) titleEl.textContent = track.title;
+                    if (artistEl) artistEl.textContent = track.artist;
+                    if (volInput && Number(volInput.value) !== pct) volInput.value = String(pct);
+                    if (volVal) volVal.textContent = `${pct}%`;
+                    if (playBtn) {
+                        playBtn.textContent = playIcon;
+                        playBtn.classList.toggle('is-active', playing);
+                    }
+                });
+            }
+
+            function applySource(attemptAutoplay = false) {
+                const track = RADIO_TRACKS[index] || RADIO_TRACKS[0];
+                const ext = exts[extIdx] || '.mp3';
+                audio.removeAttribute('crossorigin');
+                const safeFile = track.file.replace(/#/g, '%23');
+                audio.src = `./musica/${encodeURI(safeFile)}${ext}`;
+                audio.volume = AudioEngine.isMuted() ? 0 : volume;
+                syncUi();
+                if (playing && attemptAutoplay) {
+                    audio.play().catch(() => {});
+                }
+            }
+
+            function setTrack(nextIdx, autoPlay = true) {
+                index = (nextIdx + RADIO_TRACKS.length) % RADIO_TRACKS.length;
+                extIdx = 0;
+                saveRadioPrefs();
+                applySource(autoPlay);
+            }
+
+            function setVolume(nextVol) {
+                volume = Math.max(0, Math.min(1, nextVol));
+                audio.volume = AudioEngine.isMuted() ? 0 : volume;
+                saveRadioPrefs();
+                syncUi();
+            }
+
+            function togglePlay() {
+                playing = !playing;
+                saveRadioPrefs();
+                syncUi();
+                if (playing) {
+                    audio.volume = AudioEngine.isMuted() ? 0 : volume;
+                    audio.play().catch(() => {});
+                } else {
+                    audio.pause();
+                }
+            }
+
+            function ensureContinuousPlay() {
+                audio.volume = AudioEngine.isMuted() ? 0 : volume;
+                if (playing && audio.paused) {
+                    audio.play().catch(() => {});
+                }
+            }
+
+            audio.addEventListener('ended', () => {
+                setTrack(index + 1, true);
+            });
+
+            audio.addEventListener('error', () => {
+                if (extIdx < exts.length - 1) {
+                    extIdx += 1;
+                    applySource(playing);
+                } else {
+                    // Skip missing format after trying extensions
+                    index = (index + 1) % RADIO_TRACKS.length;
+                    extIdx = 0;
+                    syncUi();
+                }
+            });
+
+            function bindControls() {
+                ['Hangar', 'Hud'].forEach((suffix) => {
+                    document.getElementById(`radioPrev${suffix}`)?.addEventListener('click', () => {
+                        AudioEngine.resume();
+                        setTrack(index - 1, true);
+                    });
+                    document.getElementById(`radioNext${suffix}`)?.addEventListener('click', () => {
+                        AudioEngine.resume();
+                        setTrack(index + 1, true);
+                    });
+                    document.getElementById(`radioPlay${suffix}`)?.addEventListener('click', () => {
+                        AudioEngine.resume();
+                        togglePlay();
+                    });
+                    document.getElementById(`radioVol${suffix}`)?.addEventListener('input', (e) => {
+                        setVolume(Number(e.target.value) / 100);
+                    });
+                });
+            }
+
+            function init() {
+                loadRadioPrefs();
+                bindControls();
+                applySource(false);
+            }
+
+            return {
+                init,
+                ensureContinuousPlay,
+                syncMute: () => {
+                    audio.volume = AudioEngine.isMuted() ? 0 : volume;
+                }
+            };
+        })();
+        /* =====================================================================
+           3. PROCEDURAL 3D SHIP BUILDER (10 DISTINCT SILHOUETTES)
+           ===================================================================== */
+        function buildShipMesh(shipDef) {
+            const root = new THREE.Group();
+            const hullMat = new THREE.MeshStandardMaterial({
+                color: shipDef.hullColor,
+                metalness: 0.78,
+                roughness: 0.28
+            });
+            const trimMat = new THREE.MeshStandardMaterial({
+                color: shipDef.trimColor,
+                emissive: shipDef.trimColor,
+                emissiveIntensity: 0.45,
+                metalness: 0.55,
+                roughness: 0.25
+            });
+            const canopyMat = new THREE.MeshStandardMaterial({
+                color: shipDef.cockpitColor,
+                emissive: shipDef.cockpitColor,
+                emissiveIntensity: 0.35,
+                metalness: 0.2,
+                roughness: 0.12
+            });
+            const flameMat = new THREE.MeshBasicMaterial({
+                color: shipDef.trimColor,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            const addPart = (geo, mat, pos = [0,0,0], rot = [0,0,0], scale = [1,1,1]) => {
+                const m = new THREE.Mesh(geo, mat);
+                m.position.set(pos[0], pos[1], pos[2]);
+                m.rotation.set(rot[0], rot[1], rot[2]);
+                m.scale.set(scale[0], scale[1], scale[2]);
+                root.add(m);
+                return m;
+            };
+
+            const animParts = { flames: [], spinners: [] };
+
+            switch (shipDef.id) {
+                case 'valkyrie': {
+                    addPart(new THREE.ConeGeometry(1.1, 5.4, 4), hullMat, [0, 0, 0.3], [Math.PI / 2, Math.PI / 4, 0], [0.9, 1, 0.42]);
+                    addPart(new THREE.BoxGeometry(5.6, 0.18, 2.2), hullMat, [0, -0.05, -0.7], [0, 0, 0]);
+                    addPart(new THREE.BoxGeometry(5.9, 0.08, 0.24), trimMat, [0, -0.05, -1.65]);
+                    addPart(new THREE.CylinderGeometry(0.42, 0.55, 2.1, 10), hullMat, [-1.15, 0.1, -1.5], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.CylinderGeometry(0.42, 0.55, 2.1, 10), hullMat, [1.15, 0.1, -1.5], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.SphereGeometry(0.55, 12, 10), canopyMat, [0, 0.36, 0.55], [0, 0, 0], [0.85, 0.65, 2.1]);
+                    break;
+                }
+                case 'aegis': {
+                    addPart(new THREE.BoxGeometry(1.25, 0.9, 4.8), hullMat, [-1.95, 0, 0]);
+                    addPart(new THREE.BoxGeometry(1.25, 0.9, 4.8), hullMat, [1.95, 0, 0]);
+                    addPart(new THREE.BoxGeometry(3.2, 0.45, 2.8), hullMat, [0, 0.1, -0.4]);
+                    addPart(new THREE.BoxGeometry(0.16, 1.5, 3.0), trimMat, [-2.6, 0.45, -0.2], [0, 0, -0.28]);
+                    addPart(new THREE.BoxGeometry(0.16, 1.5, 3.0), trimMat, [2.6, 0.45, -0.2], [0, 0, 0.28]);
+                    addPart(new THREE.BoxGeometry(1.1, 0.35, 1.6), canopyMat, [0, 0.4, 0.35]);
+                    break;
+                }
+                case 'kunoichi': {
+                    addPart(new THREE.ConeGeometry(0.68, 6.8, 6), hullMat, [0, 0, 0.5], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.BoxGeometry(3.2, 0.1, 0.7), trimMat, [0, 0.05, 1.65], [0, 0.35, 0]);
+                    addPart(new THREE.BoxGeometry(4.4, 0.12, 1.2), hullMat, [0, -0.05, -1.6], [0, -0.35, 0]);
+                    addPart(new THREE.ConeGeometry(0.38, 2.2, 8), canopyMat, [0, 0.32, 0.9], [Math.PI / 2, 0, 0]);
+                    break;
+                }
+                case 'helios': {
+                    const core = addPart(new THREE.OctahedronGeometry(1.35, 0), hullMat, [0, 0.1, 0], [0, 0, 0], [1.1, 0.85, 1.7]);
+                    const vaneL = addPart(new THREE.BoxGeometry(0.14, 1.7, 3.2), trimMat, [-2.35, 0.15, -0.2], [0, 0, 0.22]);
+                    const vaneR = addPart(new THREE.BoxGeometry(0.14, 1.7, 3.2), trimMat, [2.35, 0.15, -0.2], [0, 0, -0.22]);
+                    addPart(new THREE.SphereGeometry(0.55, 12, 12), canopyMat, [0, 0.3, 1.1]);
+                    animParts.spinners.push(core, vaneL, vaneR);
+                    break;
+                }
+                case 'leviathan': {
+                    addPart(new THREE.BoxGeometry(2.6, 1.2, 5.4), hullMat, [0, 0.15, 0]);
+                    addPart(new THREE.BoxGeometry(0.75, 1.1, 5.0), hullMat, [-1.45, -0.45, -0.2]);
+                    addPart(new THREE.BoxGeometry(0.75, 1.1, 5.0), hullMat, [1.45, -0.45, -0.2]);
+                    addPart(new THREE.BoxGeometry(5.6, 0.22, 1.8), trimMat, [0, 0.55, -1.3]);
+                    addPart(new THREE.BoxGeometry(1.6, 0.45, 1.2), canopyMat, [0, 0.82, 1.3]);
+                    break;
+                }
+                case 'zephyr': {
+                    addPart(new THREE.CylinderGeometry(0.45, 0.25, 5.8, 10), hullMat, [0, 0, 0.2], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.BoxGeometry(3.2, 0.12, 1.5), hullMat, [-1.5, 0.55, -0.5], [0, 0, 0.42]);
+                    addPart(new THREE.BoxGeometry(3.2, 0.12, 1.5), hullMat, [1.5, 0.55, -0.5], [0, 0, -0.42]);
+                    addPart(new THREE.BoxGeometry(0.14, 1.4, 1.2), trimMat, [0, 0.85, -2.2]);
+                    addPart(new THREE.SphereGeometry(0.42, 10, 10), canopyMat, [0, 0.34, 1.2], [0, 0, 0], [0.8, 0.6, 2.2]);
+                    break;
+                }
+                case 'oni': {
+                    addPart(new THREE.BoxGeometry(1.9, 0.75, 4.9), hullMat, [0, 0, 0.2]);
+                    addPart(new THREE.BoxGeometry(4.8, 0.14, 1.4), hullMat, [-0.5, 0, -0.9], [0, 0.22, 0]);
+                    addPart(new THREE.ConeGeometry(0.28, 4.6, 4), trimMat, [2.7, 0.25, 0.4], [Math.PI / 2, 0, -0.35]);
+                    addPart(new THREE.BoxGeometry(0.22, 1.6, 0.6), trimMat, [0, 1.05, 1.2], [0.4, 0, 0]);
+                    addPart(new THREE.BoxGeometry(1.0, 0.32, 1.3), canopyMat, [0, 0.48, 0.9]);
+                    break;
+                }
+                case 'nova': {
+                    addPart(new THREE.SphereGeometry(1.05, 16, 14), hullMat, [0, 0, 0], [0, 0, 0], [0.95, 0.8, 1.75]);
+                    addPart(new THREE.SphereGeometry(0.55, 12, 10), canopyMat, [0, 0.28, 0.95]);
+                    const ringOuter = addPart(new THREE.TorusGeometry(2.45, 0.16, 12, 42), trimMat, [0, 0, -0.2], [Math.PI / 2.6, 0, 0]);
+                    const ringInner = addPart(new THREE.TorusGeometry(1.85, 0.1, 10, 36), hullMat, [0, 0, -0.2], [0, Math.PI / 4, 0]);
+                    animParts.spinners.push(ringOuter, ringInner);
+                    break;
+                }
+                case 'phantom': {
+                    addPart(new THREE.BoxGeometry(6.8, 0.24, 2.4), hullMat, [0, 0, -0.4], [0, 0, 0]);
+                    addPart(new THREE.ConeGeometry(1.3, 4.6, 3), hullMat, [0, 0.1, 0.6], [Math.PI / 2, Math.PI, 0], [1.4, 1, 0.35]);
+                    addPart(new THREE.BoxGeometry(2.2, 0.1, 0.25), trimMat, [-2.2, 0.05, -1.5], [0, -0.35, 0]);
+                    addPart(new THREE.BoxGeometry(2.2, 0.1, 0.25), trimMat, [2.2, 0.05, -1.5], [0, 0.35, 0]);
+                    addPart(new THREE.BoxGeometry(1.0, 0.22, 1.4), canopyMat, [0, 0.28, 0.8]);
+                    break;
+                }
+                case 'chronos': {
+                    addPart(new THREE.ConeGeometry(0.52, 5.2, 6), hullMat, [-0.95, 0, 0.8], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.ConeGeometry(0.52, 5.2, 6), hullMat, [0.95, 0, 0.8], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.BoxGeometry(2.4, 0.55, 2.6), hullMat, [0, 0, -1.1]);
+                    const halo = addPart(new THREE.TorusGeometry(1.45, 0.12, 10, 32), trimMat, [0, 0.85, -0.4], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.SphereGeometry(0.45, 10, 10), canopyMat, [0, 0.36, 0.1]);
+                    animParts.spinners.push(halo);
+                    break;
+                }
+            }
+
+            shipDef.thrusterOffsets.forEach(([tx, ty, tz]) => {
+                const flame = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.6, 8), flameMat);
+                flame.position.set(tx, ty, tz - 0.7);
+                flame.rotation.x = -Math.PI / 2;
+                root.add(flame);
+                animParts.flames.push(flame);
+            });
+
+            root.userData.animParts = animParts;
+            return root;
+        }
+
+        /* =====================================================================
+           4. THREE.JS SCENE, SPLINE TRACK & ENTITIES
+           ===================================================================== */
+        const canvas = document.getElementById('sceneCanvas');
+        const appShell = document.getElementById('appShell');
+
+        let renderer, scene, camera;
+        let trackCurve, trackGroup, entitiesGroup, rivalsGroup, playerPivot;
+        let hangarGroup, hangarShipMesh;
+        let webglReady = false;
+
+        const splinePoints = [
+            new THREE.Vector3(0, 0, 0),
+            new THREE.Vector3(95, 8, -120),
+            new THREE.Vector3(210, 22, -95),
+            new THREE.Vector3(270, 6, 40),
+            new THREE.Vector3(185, -10, 175),
+            new THREE.Vector3(65, 14, 150),
+            new THREE.Vector3(-45, 26, 225),
+            new THREE.Vector3(-195, 12, 165),
+            new THREE.Vector3(-240, -6, 10),
+            new THREE.Vector3(-135, 10, -115)
+        ];
+
+        function initThree() {
+            if (!window.THREE) return;
+            try {
+                renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x000000);
+                scene.fog = new THREE.FogExp2(0x000000, 0.0022);
+
+                camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 900);
+
+                // Lighting
+                const ambient = new THREE.AmbientLight(0x8888aa, 1.15);
+                scene.add(ambient);
+
+                const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+                dirLight.position.set(120, 220, 140);
+                scene.add(dirLight);
+
+                const pinkLight = new THREE.PointLight(0xff6ec7, 3.2, 220);
+                pinkLight.position.set(0, 40, 0);
+                scene.add(pinkLight);
+
+                // Starfield
+                const starGeo = new THREE.BufferGeometry();
+                const starVerts = [];
+                for (let i = 0; i < 900; i++) {
+                    starVerts.push(
+                        (Math.random() - 0.5) * 1200,
+                        (Math.random() - 0.3) * 650,
+                        (Math.random() - 0.5) * 1200
+                    );
+                }
+                starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+                const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, transparent: true, opacity: 0.65 }));
+                scene.add(stars);
+
+                // Track ribbon
+                trackCurve = new THREE.CatmullRomCurve3(splinePoints, true, 'catmullrom', 0.5);
+                trackGroup = new THREE.Group();
+                scene.add(trackGroup);
+
+                // Hangar turntable
+                hangarGroup = new THREE.Group();
+                hangarGroup.position.set(0, 0, 0);
+                scene.add(hangarGroup);
+
+                // Race entities, rivals & player pivot
+                entitiesGroup = new THREE.Group();
+                rivalsGroup = new THREE.Group();
+                playerPivot = new THREE.Group();
+                playerPivot.visible = false;
+                scene.add(entitiesGroup);
+                scene.add(rivalsGroup);
+                scene.add(playerPivot);
+
+                webglReady = true;
+            } catch {
+                webglReady = false;
+            }
+        }
+
+        function rebuildTrackRibbon() {
+            if (!webglReady || !trackGroup) return;
+            const circuitIdx = (typeof state !== 'undefined' && state) ? state.circuitIdx : 0;
+            const circuit = CIRCUITS[circuitIdx] || CIRCUITS[0];
+            trackCurve = new THREE.CatmullRomCurve3(
+                circuit.points.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+                true,
+                'catmullrom',
+                0.5
+            );
+
+            while (trackGroup.children.length > 0) {
+                const child = trackGroup.children[0];
+                child.geometry?.dispose?.();
+                trackGroup.remove(child);
+            }
+
+            if (scene) {
+                scene.background = new THREE.Color(circuit.fogColor);
+                if (scene.fog) scene.fog.color.setHex(circuit.fogColor);
+            }
+
+            const positions = [];
+            const railLeft = [];
+            const railRight = [];
+            const indices = [];
+            const worldUp = new THREE.Vector3(0, 1, 0);
+
+            for (let i = 0; i <= TRACK_SEGMENTS; i++) {
+                const t = (i % TRACK_SEGMENTS) / TRACK_SEGMENTS;
+                const pt = trackCurve.getPointAt(t);
+                const tangent = trackCurve.getTangentAt(t).normalize();
+                const right = new THREE.Vector3().crossVectors(tangent, worldUp);
+                if (right.lengthSq() < 1e-5) right.set(1, 0, 0);
+                right.normalize();
+
+                const l = pt.clone().addScaledVector(right, -TRACK_HALF_WIDTH);
+                const r = pt.clone().addScaledVector(right, TRACK_HALF_WIDTH);
+
+                positions.push(l.x, l.y, l.z, r.x, r.y, r.z);
+                railLeft.push(l.clone().add(new THREE.Vector3(0, 1.35, 0)));
+                railRight.push(r.clone().add(new THREE.Vector3(0, 1.35, 0)));
+
+                if (i < TRACK_SEGMENTS) {
+                    const base = i * 2;
+                    indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+                }
+            }
+
+            const roadGeo = new THREE.BufferGeometry();
+            roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            roadGeo.setIndex(indices);
+            roadGeo.computeVertexNormals();
+
+            const roadMat = new THREE.MeshStandardMaterial({
+                color: circuit.roadColor,
+                roughness: 0.45,
+                metalness: 0.35,
+                side: THREE.DoubleSide
+            });
+            trackGroup.add(new THREE.Mesh(roadGeo, roadMat));
+
+            const railMat = new THREE.LineBasicMaterial({ color: circuit.railColor });
+            trackGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(railLeft), railMat));
+            trackGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(railRight), railMat));
+
+            const archMat = new THREE.MeshBasicMaterial({ color: circuit.archColor, wireframe: true });
+            for (let c = 0; c < 8; c++) {
+                const t = c / 8;
+                const pt = trackCurve.getPointAt(t);
+                const tan = trackCurve.getTangentAt(t);
+                const arch = new THREE.Mesh(new THREE.TorusGeometry(TRACK_HALF_WIDTH * 0.92, 0.25, 6, 24, Math.PI), archMat);
+                arch.position.copy(pt);
+                arch.lookAt(pt.clone().add(tan));
+                trackGroup.add(arch);
+            }
+
+            // Ensure track visibility matches current mode (hidden in hangar preview, visible in race)
+            const currentMode = (typeof state !== 'undefined' && state) ? state.mode : 'hangar';
+            trackGroup.visible = currentMode !== 'hangar';
+        }
+
+        /* =====================================================================
+           5. GAME STATE & PERSISTENCE
+           ===================================================================== */
+        function loadSelectedShipIdx() {
+            try {
+                const saved = localStorage.getItem(SHIP_STORAGE_KEY);
+                const idx = Number(saved);
+                return Number.isInteger(idx) && idx >= 0 && idx < SHIPS.length ? idx : 0;
+            } catch {
+                return 0;
+            }
+        }
+
+        function loadSelectedCircuitIdx() {
+            try {
+                const saved = localStorage.getItem(CIRCUIT_STORAGE_KEY);
+                const idx = Number(saved);
+                return Number.isInteger(idx) && idx >= 0 && idx < CIRCUITS.length ? idx : 0;
+            } catch {
+                return 0;
+            }
+        }
+
+        function loadRaceOptions() {
+            const fallback = { totalLaps: DEFAULT_LAPS, noDamage: false, noObstacles: false };
+            try {
+                const raw = localStorage.getItem(RACE_OPTS_STORAGE_KEY);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                const laps = Number(parsed?.totalLaps);
+                const validLaps = [1, 3, 5, 7, 10].includes(laps) ? laps : DEFAULT_LAPS;
+                return {
+                    totalLaps: validLaps,
+                    noDamage: Boolean(parsed?.noDamage),
+                    noObstacles: Boolean(parsed?.noObstacles)
+                };
+            } catch {
+                return fallback;
+            }
+        }
+
+        function saveRaceOptions(opts) {
+            try {
+                localStorage.setItem(RACE_OPTS_STORAGE_KEY, JSON.stringify(opts));
+            } catch {}
+        }
+
+        function loadBestLap(circuitId = CIRCUITS[0].id) {
+            try {
+                const raw = localStorage.getItem(LAP_STORAGE_KEY);
+                if (!raw) return null;
+                if (raw.trim().startsWith('{')) {
+                    const map = JSON.parse(raw);
+                    const v = Number(map?.[circuitId]);
+                    return Number.isFinite(v) && v > 0 ? v : null;
+                }
+                const legacy = Number(raw);
+                return Number.isFinite(legacy) && legacy > 0 ? legacy : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function saveBestLap(sec, circuitId = CIRCUITS[state.circuitIdx].id) {
+            try {
+                let map = {};
+                const raw = localStorage.getItem(LAP_STORAGE_KEY);
+                if (raw && raw.trim().startsWith('{')) map = JSON.parse(raw) || {};
+                map[circuitId] = sec;
+                localStorage.setItem(LAP_STORAGE_KEY, JSON.stringify(map));
+            } catch {}
+        }
+
+        function formatSec(s) {
+            return Number.isFinite(s) && s > 0 ? s.toFixed(2).padStart(5, '0') : '--.--';
+        }
+
+        const initialCircuitIdx = loadSelectedCircuitIdx();
+        const initialOpts = loadRaceOptions();
+        const state = {
+            mode: 'hangar', // 'hangar' | 'race' | 'paused' | 'finished' | 'wrecked'
+            shipIdx: loadSelectedShipIdx(),
+            circuitIdx: initialCircuitIdx,
+            totalLaps: initialOpts.totalLaps,
+            noDamage: initialOpts.noDamage,
+            noObstacles: initialOpts.noObstacles,
+            bestLap: loadBestLap(CIRCUITS[initialCircuitIdx].id),
+            cinemaHud: false,
+            hangarYaw: 0.45,
+            hangarPitch: 0.16,
+            draggingHangar: false,
+            dragLastX: 0,
+            dragLastY: 0,
+            // Race variables
+            progress: 0, // continuous lap progress (0 -> TOTAL_LAPS)
+            lap: 1,
+            lapTime: 0,
+            totalTime: 0,
+            score: 0,
+            speed: 0,
+            lateral: 0, // -1 to 1 normalized track width
+            lateralOffset: 0, // world-unit lateral strafe offset across track
+            lateralVel: 0, // lateral strafe velocity (units/sec)
+            roll: 0,
+            yawOffset: 0,
+            pitch: 0,
+            nitro: 100,
+            hull: 100,
+            boosting: false,
+            pulseCd: 0,
+            invuln: 0,
+            wallScrapeCd: 0,
+            entities: [],
+            rivals: [],
+            lastTime: 0,
+            toastTimer: null
+        };
+
+        const input = { left: false, right: false, boost: false };
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            el.textContent = msg;
+            el.classList.add('visible');
+            clearTimeout(state.toastTimer);
+            state.toastTimer = setTimeout(() => el.classList.remove('visible'), 1300);
+        }
+
+        function setHangarShip(idx) {
+            state.shipIdx = (idx + SHIPS.length) % SHIPS.length;
+            try { localStorage.setItem(SHIP_STORAGE_KEY, String(state.shipIdx)); } catch {}
+
+            const ship = SHIPS[state.shipIdx];
+            document.getElementById('dossierCode').textContent = `${ship.code} / 10`;
+            document.getElementById('dossierDot').style.background = ship.accent;
+            document.getElementById('dossierName').textContent = ship.name;
+            document.getElementById('dossierTeam').textContent = ship.team;
+            document.getElementById('dossierTeamLogo').innerHTML = renderTeamLogo(ship);
+            document.getElementById('dossierRole').textContent = ship.role;
+            document.getElementById('statSpeedVal').textContent = ship.stats.speed;
+            document.getElementById('statHandlingVal').textContent = ship.stats.handling;
+            document.getElementById('statBoostVal').textContent = ship.stats.boost;
+            document.getElementById('statSpeedBar').style.width = `${ship.stats.speed}%`;
+            document.getElementById('statHandlingBar').style.width = `${ship.stats.handling}%`;
+            document.getElementById('statBoostBar').style.width = `${ship.stats.boost}%`;
+            document.getElementById('hangarBestLap').textContent = formatSec(state.bestLap);
+
+            document.querySelectorAll('.ship-slot').forEach((btn, i) => {
+                btn.classList.toggle('is-selected', i === state.shipIdx);
+            });
+
+            if (webglReady && hangarGroup) {
+                if (hangarShipMesh) hangarGroup.remove(hangarShipMesh);
+                hangarShipMesh = buildShipMesh(ship);
+                hangarGroup.add(hangarShipMesh);
+            }
+        }
+
+        function setCircuit(idx) {
+            state.circuitIdx = (idx + CIRCUITS.length) % CIRCUITS.length;
+            const circuit = CIRCUITS[state.circuitIdx];
+            try { localStorage.setItem(CIRCUIT_STORAGE_KEY, String(state.circuitIdx)); } catch {}
+            state.bestLap = loadBestLap(circuit.id);
+            document.getElementById('hangarBestLap').textContent = formatSec(state.bestLap);
+
+            const select = document.getElementById('circuitSelect');
+            if (select && select.value !== String(state.circuitIdx)) {
+                select.value = String(state.circuitIdx);
+            }
+
+            if (webglReady) rebuildTrackRibbon();
+            showToast(circuit.name.toUpperCase());
+        }
+
+        function buildCircuitSelector() {
+            const select = document.getElementById('circuitSelect');
+            select.innerHTML = CIRCUITS.map((c, i) => `<option value="${i}">${c.name}</option>`).join('');
+            select.value = String(state.circuitIdx);
+            select.addEventListener('change', (e) => {
+                AudioEngine.resume();
+                setCircuit(Number(e.target.value));
+            });
+        }
+
+        function buildDock() {
+            const dock = document.getElementById('shipDock');
+            dock.innerHTML = SHIPS.map((s, i) => `
+                <button type="button" class="ship-slot ${i === state.shipIdx ? 'is-selected' : ''}" data-idx="${i}" title="${s.name} — ${s.team}">
+                    <span class="ship-slot-num">${s.code}</span>
+                    <span class="ship-slot-logo">${renderTeamLogo(s)}</span>
+                    <span class="ship-slot-name">${s.name.split(' ')[0]}</span>
+                </button>
+            `).join('');
+
+            dock.querySelectorAll('.ship-slot').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    AudioEngine.resume();
+                    setHangarShip(Number(btn.dataset.idx));
+                });
+            });
+        }
+
+        function populateRaceEntities() {
+            if (!webglReady) return;
+            entitiesGroup.clear();
+            state.entities = [];
+
+            const padGeo = new THREE.BoxGeometry(5.5, 0.25, 8.5);
+            const padMat = new THREE.MeshBasicMaterial({ color: 0x7ce8ff });
+            const mineGeo = new THREE.OctahedronGeometry(1.55, 0);
+            const mineMat = new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0xff2244, emissiveIntensity: 0.7 });
+
+            const totalEntities = Math.max(18, state.totalLaps * 12);
+            for (let i = 0; i < totalEntities; i++) {
+                const t = ((i + 1) / (totalEntities + 1)) * state.totalLaps;
+                const lane = [-0.62, 0, 0.62][i % 3];
+                const isGate = state.noObstacles ? true : (i % 3 === 0);
+                const mesh = new THREE.Mesh(isGate ? padGeo : mineGeo, isGate ? padMat : mineMat);
+                entitiesGroup.add(mesh);
+                state.entities.push({ t, lane, isGate, active: true, mesh });
+            }
+
+            rivalsGroup.clear();
+            state.rivals = [0, 1, 2].map((rIdx) => {
+                const rivalDef = SHIPS[(state.shipIdx + rIdx + 2) % SHIPS.length];
+                const mesh = buildShipMesh(rivalDef);
+                rivalsGroup.add(mesh);
+                return {
+                    progress: 0.015 * (rIdx + 1),
+                    lane: [-0.58, 0, 0.58][rIdx],
+                    speedFactor: 0.88 + rIdx * 0.035,
+                    mesh
+                };
+            });
+        }
+
+        function enterRace() {
+            AudioEngine.resume();
+            state.mode = 'race';
+            state.progress = 0;
+            state.lap = 1;
+            state.lapTime = 0;
+            state.totalTime = 0;
+            state.score = 0;
+            state.speed = 65;
+            state.lateral = 0;
+            state.lateralOffset = 0;
+            state.lateralVel = 0;
+            state.roll = 0;
+            state.yawOffset = 0;
+            state.pitch = 0;
+            state.nitro = 100;
+            state.hull = 100;
+            state.boosting = false;
+            state.pulseCd = 0;
+            state.invuln = 0;
+            state.wallScrapeCd = 0;
+
+            if (webglReady) {
+                hangarGroup.visible = false;
+                if (trackGroup) trackGroup.visible = true;
+                playerPivot.visible = true;
+                playerPivot.clear();
+                playerPivot.add(buildShipMesh(SHIPS[state.shipIdx]));
+                populateRaceEntities();
+            }
+
+            document.getElementById('hangarOverlay').classList.add('hidden');
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('raceHud').classList.remove('hidden');
+            showToast('LAP 1 // ENGAGE');
+        }
+
+        function returnToHangar() {
+            state.mode = 'hangar';
+            state.cinemaHud = false;
+            appShell.classList.remove('is-cinema');
+            AudioEngine.updateEngine(0, false, false);
+
+            if (webglReady) {
+                if (trackGroup) trackGroup.visible = false;
+                hangarGroup.visible = true;
+                playerPivot.visible = false;
+                entitiesGroup.clear();
+                rivalsGroup.clear();
+                setHangarShip(state.shipIdx);
+            }
+
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('raceHud').classList.add('hidden');
+            document.getElementById('hangarOverlay').classList.remove('hidden');
+        }
+
+        function showEndModal(type) {
+            state.mode = type;
+            AudioEngine.updateEngine(0, false, false);
+            const modal = document.getElementById('modalOverlay');
+            modal.classList.remove('hidden');
+
+            const eyebrow = document.getElementById('modalEyebrow');
+            const title = document.getElementById('modalTitle');
+            const sub = document.getElementById('modalSubtitle');
+            const stats = document.getElementById('modalStats');
+            const primary = document.getElementById('modalPrimaryBtn');
+
+            if (type === 'paused') {
+                eyebrow.textContent = 'PAUSED';
+                title.textContent = 'Engines Idling';
+                sub.textContent = 'Resume the race, restart the circuit, or return to the 3D hangar.';
+                stats.classList.add('hidden');
+                primary.textContent = 'RESUME';
+            } else if (type === 'finished') {
+                eyebrow.textContent = 'CIRCUIT COMPLETE';
+                title.textContent = 'Finish Line';
+                sub.textContent = `All ${state.totalLaps} laps completed. Best lap persisted locally.`;
+                stats.classList.remove('hidden');
+                document.getElementById('statTotal').textContent = formatSec(state.totalTime);
+                document.getElementById('statBest').textContent = formatSec(state.bestLap);
+                document.getElementById('statScore').textContent = String(Math.round(state.score));
+                primary.textContent = 'RACE AGAIN';
+            } else {
+                eyebrow.textContent = 'HULL BREACH';
+                title.textContent = 'Ship Wrecked';
+                sub.textContent = 'Use EMP pulses to shatter mines and thread cyan boost gates.';
+                stats.classList.remove('hidden');
+                document.getElementById('statTotal').textContent = formatSec(state.totalTime);
+                document.getElementById('statBest').textContent = formatSec(state.bestLap);
+                document.getElementById('statScore').textContent = String(Math.round(state.score));
+                primary.textContent = 'RETRY';
+            }
+        }
+
+        function triggerEmpPulse() {
+            if (state.mode !== 'race' || state.pulseCd > 0) return;
+            state.pulseCd = 3.2;
+            AudioEngine.playPulse();
+            showToast('EMP PULSE');
+
+            let cleared = 0;
+            for (const e of state.entities) {
+                if (e.active && !e.isGate) {
+                    const delta = e.t - state.progress;
+                    if (delta > -0.02 && delta < 0.14) {
+                        e.active = false;
+                        e.mesh.visible = false;
+                        cleared += 1;
+                        state.score += 200;
+                    }
+                }
+            }
+            if (cleared > 0) showToast(`SHATTERED ${cleared} MINES`);
+        }
+
+        function updateRace(dt) {
+            if (state.mode !== 'race') {
+                AudioEngine.updateEngine(0, false, false);
+                return;
+            }
+
+            const ship = SHIPS[state.shipIdx];
+            state.lapTime += dt;
+            state.totalTime += dt;
+            if (state.pulseCd > 0) state.pulseCd = Math.max(0, state.pulseCd - dt);
+            if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
+            if (state.wallScrapeCd > 0) state.wallScrapeCd = Math.max(0, state.wallScrapeCd - dt);
+
+            // Lateral strafe physics across the spline track
+            const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+            const agility = 1.65 + (ship.stats.handling / 100) * 1.45;
+            const maxStrafeSpeed = 18.5 * agility;
+            const targetLateralVel = steer * maxStrafeSpeed;
+            state.lateralVel += (targetLateralVel - state.lateralVel) * Math.min(1, dt * 14);
+            if (steer === 0) {
+                state.lateralVel *= Math.pow(0.05, dt);
+            }
+
+            state.lateralOffset += state.lateralVel * dt;
+            const maxOffset = TRACK_HALF_WIDTH - 2.35;
+
+            // Clamp within track rails with wall bounce/scrape damping
+            if (state.lateralOffset > maxOffset) {
+                state.lateralOffset = maxOffset;
+                if (state.lateralVel > 0) state.lateralVel = -state.lateralVel * 0.25;
+                state.speed *= Math.pow(0.75, dt);
+                if (state.wallScrapeCd <= 0) {
+                    state.wallScrapeCd = 0.35;
+                    AudioEngine.playImpact();
+                    showToast('RAIL SCRAPE');
+                }
+            } else if (state.lateralOffset < -maxOffset) {
+                state.lateralOffset = -maxOffset;
+                if (state.lateralVel < 0) state.lateralVel = -state.lateralVel * 0.25;
+                state.speed *= Math.pow(0.75, dt);
+                if (state.wallScrapeCd <= 0) {
+                    state.wallScrapeCd = 0.35;
+                    AudioEngine.playImpact();
+                    showToast('RAIL SCRAPE');
+                }
+            }
+
+            state.lateral = state.lateralOffset / TRACK_HALF_WIDTH;
+
+            // Keep ship nose aligned forward along spline; apply gentle banking roll only (no spin)
+            const normVel = Math.max(-1, Math.min(1, state.lateralVel / Math.max(1, maxStrafeSpeed)));
+            state.roll += (-normVel * 0.34 - state.roll) * Math.min(1, dt * 12);
+            state.yawOffset = 0;
+
+            // Boost & Speed
+            const topSpeed = 95 + (ship.stats.speed / 100) * 65;
+            const wantsBoost = input.boost && state.nitro > 4;
+            if (wantsBoost && !state.boosting) AudioEngine.playBoost();
+            state.boosting = wantsBoost;
+
+            if (state.boosting) {
+                const drain = 34 - (ship.stats.boost / 100) * 10;
+                state.nitro = Math.max(0, state.nitro - dt * drain);
+                state.speed += (topSpeed * 1.38 - state.speed) * Math.min(1, dt * 5);
+                state.score += dt * 150;
+            } else {
+                state.nitro = Math.min(100, state.nitro + dt * 11);
+                state.speed += (topSpeed * 0.88 - state.speed) * Math.min(1, dt * 3);
+            }
+
+            // Advance spline progress
+            state.progress += (state.speed * dt) / 1480;
+
+            // Lap checks
+            const newLap = Math.floor(state.progress) + 1;
+            if (newLap > state.lap) {
+                const doneTime = state.lapTime;
+                if (state.bestLap === null || doneTime < state.bestLap) {
+                    state.bestLap = doneTime;
+                    saveBestLap(doneTime);
+                    showToast(`NEW BEST ${formatSec(doneTime)}s`);
+                }
+                if (state.progress >= state.totalLaps) {
+                    AudioEngine.playLap(true);
+                    showEndModal('finished');
+                    return;
+                }
+                state.lap = newLap;
+                state.lapTime = 0;
+                AudioEngine.playLap(false);
+                showToast(`LAP ${state.lap} / ${state.totalLaps}`);
+            }
+
+            // Entities positioning & collision
+            for (const e of state.entities) {
+                if (!e.active) continue;
+                const modT = e.t % 1;
+                const pt = trackCurve.getPointAt(modT);
+                const tan = trackCurve.getTangentAt(modT).normalize();
+                const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
+                e.mesh.position.copy(pt).addScaledVector(right, e.lane * TRACK_HALF_WIDTH);
+                e.mesh.lookAt(pt.clone().add(tan));
+                if (!e.isGate) e.mesh.rotation.y += dt * 2.5;
+
+                const dProg = Math.abs(e.t - state.progress);
+                const dLat = Math.abs(e.lane - state.lateral);
+                if (dProg < 0.012 && dLat < 0.34) {
+                    e.active = false;
+                    e.mesh.visible = false;
+                    if (e.isGate) {
+                        state.nitro = Math.min(100, state.nitro + 34);
+                        state.hull = Math.min(100, state.hull + 8);
+                        state.score += 350;
+                        AudioEngine.playGate();
+                        showToast('GATE +NITRO');
+                    } else if (state.invuln <= 0) {
+                        state.speed *= 0.62;
+                        state.invuln = 1.0;
+                        AudioEngine.playImpact();
+                        if (state.noDamage) {
+                            showToast('SHIELDED // NO DAMAGE');
+                        } else {
+                            state.hull = Math.max(0, state.hull - 28);
+                            showToast('IMPACT -28% HULL');
+                            if (state.hull <= 0) {
+                                showEndModal('wrecked');
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Update player 3D transform & chase camera via Frenet frame
+            if (webglReady) {
+                const modT = state.progress % 1;
+                const shipPos = trackCurve.getPointAt(modT);
+                const tan = trackCurve.getTangentAt(modT).normalize();
+                const worldUp = new THREE.Vector3(0, 1, 0);
+                const right = new THREE.Vector3().crossVectors(tan, worldUp);
+                if (right.lengthSq() < 1e-5) right.set(1, 0, 0);
+                right.normalize();
+                const normal = new THREE.Vector3().crossVectors(right, tan).normalize();
+
+                const hoverClearance = 3.2;
+                const placedPos = shipPos.clone()
+                    .addScaledVector(right, state.lateralOffset)
+                    .addScaledVector(normal, hoverClearance);
+                const lookAheadPt = trackCurve.getPointAt((modT + 0.025) % 1)
+                    .addScaledVector(right, state.lateralOffset * 0.85)
+                    .addScaledVector(normal, hoverClearance * 0.85);
+
+                if (trackGroup && !trackGroup.visible) trackGroup.visible = true;
+                playerPivot.position.copy(placedPos);
+                playerPivot.up.copy(normal);
+                playerPivot.lookAt(lookAheadPt);
+                playerPivot.rotateZ(state.roll);
+
+                const { flames, spinners } = playerPivot.children[0]?.userData?.animParts || {};
+                flames?.forEach(f => {
+                    f.scale.y = state.boosting ? 1.9 + Math.random() * 0.5 : 0.9 + Math.random() * 0.25;
+                });
+                spinners?.forEach((sp, i) => {
+                    sp.rotation.z += dt * (i % 2 === 0 ? 3.2 : -2.6);
+                });
+
+                for (const r of state.rivals) {
+                    r.progress += (state.speed * r.speedFactor * dt) / 1480;
+                    const rMod = r.progress % 1;
+                    const rPt = trackCurve.getPointAt(rMod);
+                    const rTan = trackCurve.getTangentAt(rMod).normalize();
+                    const rRight = new THREE.Vector3().crossVectors(rTan, worldUp).normalize();
+                    const rNormal = new THREE.Vector3().crossVectors(rRight, rTan).normalize();
+                    const rLook = trackCurve.getPointAt((rMod + 0.025) % 1).addScaledVector(rNormal, hoverClearance * 0.85);
+                    r.mesh.position.copy(rPt)
+                        .addScaledVector(rRight, r.lane * TRACK_HALF_WIDTH)
+                        .addScaledVector(rNormal, hoverClearance);
+                    r.mesh.lookAt(rLook);
+                }
+
+                const camTargetPos = placedPos
+                    .clone()
+                    .addScaledVector(tan, -16.5)
+                    .addScaledVector(normal, 6.4);
+                camera.position.lerp(camTargetPos, Math.min(1, dt * 12));
+                camera.up.copy(normal);
+                camera.lookAt(lookAheadPt.clone().addScaledVector(normal, 1.4));
+            }
+
+            AudioEngine.updateEngine(state.speed / 170, state.boosting, true);
+            updateRaceHud();
+        }
+
+        function updateRaceHud() {
+            const rank = 1 + state.rivals.filter(r => r.progress > state.progress).length;
+            document.getElementById('hudPos').textContent = `${rank} / 4`;
+            document.getElementById('hudLap').textContent = `${state.lap} / ${state.totalLaps}`;
+            document.getElementById('hudLapTime').textContent = formatSec(state.lapTime);
+            document.getElementById('hudBestLap').textContent = formatSec(state.bestLap);
+            document.getElementById('hudSpeed').textContent = `${Math.round(state.speed * 2.4)} KM/H`;
+
+            const nPct = state.noDamage ? 100 : Math.round(state.hull);
+            const hPct = Math.round(state.nitro);
+            document.getElementById('nitroPct').textContent = `${hPct}%`;
+            document.getElementById('hullPct').textContent = state.noDamage ? 'INVULN' : `${nPct}%`;
+            document.getElementById('nitroBar').style.width = `${hPct}%`;
+            const hullBar = document.getElementById('hullBar');
+            hullBar.style.width = `${nPct}%`;
+            hullBar.classList.toggle('low', !state.noDamage && nPct <= 30);
+
+            const pulseEl = document.getElementById('hudPulse');
+            if (state.pulseCd <= 0) {
+                pulseEl.textContent = 'READY';
+                pulseEl.style.color = '#ff6ec7';
+            } else {
+                pulseEl.textContent = `${state.pulseCd.toFixed(1)}S`;
+                pulseEl.style.color = '#9b9ba6';
+            }
+        }
+
+        function animate(now) {
+            try {
+                const dt = Math.min(0.05, (now - state.lastTime) / 1000 || 0.016);
+                state.lastTime = now;
+
+                if (state.mode === 'hangar') {
+                    if (!state.draggingHangar) state.hangarYaw += dt * 0.45;
+                    if (webglReady && hangarShipMesh) {
+                        if (trackGroup) trackGroup.visible = false;
+                        hangarGroup.visible = true;
+                        hangarShipMesh.rotation.y = state.hangarYaw;
+                        hangarShipMesh.rotation.x = state.hangarPitch;
+                        const { flames, spinners } = hangarShipMesh.userData.animParts || {};
+                        flames?.forEach(f => { f.scale.y = 1.1 + Math.sin(now * 0.02) * 0.2; });
+                        spinners?.forEach((sp, i) => { sp.rotation.z += dt * (i % 2 === 0 ? 2.1 : -1.7); });
+                        camera.up.set(0, 1, 0);
+                        camera.position.lerp(new THREE.Vector3(0, 2.4, 9.8), 0.12);
+                        camera.lookAt(0, 0.2, 0);
+                    }
+                } else {
+                    updateRace(dt);
+                }
+
+                if (webglReady && renderer && scene && camera) {
+                    renderer.render(scene, camera);
+                }
+            } catch (err) {
+                console.error('Frame error:', err);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        /* =====================================================================
+           6. CONTROLS, CINEMA HUD & FULLSCREEN
+           ===================================================================== */
+        function toggleCinemaHud() {
+            state.cinemaHud = !state.cinemaHud;
+            appShell.classList.toggle('is-cinema', state.cinemaHud || Boolean(document.fullscreenElement));
+            document.getElementById('hudCinemaBtn').classList.toggle('is-active', state.cinemaHud);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                appShell.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const isFs = Boolean(document.fullscreenElement);
+            appShell.classList.toggle('is-cinema', isFs || state.cinemaHud);
+        });
+
+        // Hangar drag orbit
+        canvas.addEventListener('pointerdown', (e) => {
+            if (state.mode !== 'hangar') return;
+            state.draggingHangar = true;
+            state.dragLastX = e.clientX;
+            state.dragLastY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!state.draggingHangar || state.mode !== 'hangar') return;
+            const dx = e.clientX - state.dragLastX;
+            const dy = e.clientY - state.dragLastY;
+            state.hangarYaw += dx * 0.012;
+            state.hangarPitch = Math.max(-0.55, Math.min(0.65, state.hangarPitch + dy * 0.008));
+            state.dragLastX = e.clientX;
+            state.dragLastY = e.clientY;
+        });
+
+        window.addEventListener('pointerup', () => { state.draggingHangar = false; });
+
+        // Keyboard
+        window.addEventListener('keydown', (e) => {
+            const k = e.key.toLowerCase();
+            if (state.mode === 'hangar') {
+                if (e.key === 'ArrowLeft') setHangarShip(state.shipIdx - 1);
+                if (e.key === 'ArrowRight') setHangarShip(state.shipIdx + 1);
+                if (e.key === 'Enter') enterRace();
+                return;
+            }
+            if (k === 'a' || e.key === 'ArrowLeft') { e.preventDefault(); input.left = true; }
+            if (k === 'd' || e.key === 'ArrowRight') { e.preventDefault(); input.right = true; }
+            if (k === 'w' || e.key === 'ArrowUp') { e.preventDefault(); input.boost = true; }
+            if (e.code === 'Space') { e.preventDefault(); triggerEmpPulse(); }
+            if (k === 'r') { e.preventDefault(); enterRace(); }
+            if (k === 'p' || e.key === 'Escape') {
+                if (state.mode === 'race') showEndModal('paused');
+                else if (state.mode === 'paused') {
+                    document.getElementById('modalOverlay').classList.add('hidden');
+                    state.mode = 'race';
+                    state.lastTime = performance.now();
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if (k === 'a' || e.key === 'ArrowLeft') input.left = false;
+            if (k === 'd' || e.key === 'ArrowRight') input.right = false;
+            if (k === 'w' || e.key === 'ArrowUp') input.boost = false;
+        });
+
+        function syncHangarOptionControls() {
+            const lapsSelect = document.getElementById('lapsSelect');
+            if (lapsSelect) lapsSelect.value = String(state.totalLaps);
+
+            const noDmgBtn = document.getElementById('noDamageBtn');
+            if (noDmgBtn) {
+                noDmgBtn.textContent = state.noDamage ? 'SIN DAÑO: ON' : 'SIN DAÑO: OFF';
+                noDmgBtn.classList.toggle('is-on', state.noDamage);
+                noDmgBtn.setAttribute('aria-pressed', String(state.noDamage));
+            }
+
+            const noObsBtn = document.getElementById('noObstaclesBtn');
+            if (noObsBtn) {
+                noObsBtn.textContent = state.noObstacles ? 'SIN OBSTÁCULOS: ON' : 'SIN OBSTÁCULOS: OFF';
+                noObsBtn.classList.toggle('is-on', state.noObstacles);
+                noObsBtn.setAttribute('aria-pressed', String(state.noObstacles));
+            }
+        }
+
+        function bindHangarOptionControls() {
+            document.getElementById('lapsSelect')?.addEventListener('change', (e) => {
+                AudioEngine.resume();
+                const laps = Number(e.target.value);
+                state.totalLaps = [1, 3, 5, 7, 10].includes(laps) ? laps : DEFAULT_LAPS;
+                saveRaceOptions({
+                    totalLaps: state.totalLaps,
+                    noDamage: state.noDamage,
+                    noObstacles: state.noObstacles
+                });
+                showToast(`${state.totalLaps} VUELTAS`);
+            });
+
+            document.getElementById('noDamageBtn')?.addEventListener('click', () => {
+                AudioEngine.resume();
+                state.noDamage = !state.noDamage;
+                saveRaceOptions({
+                    totalLaps: state.totalLaps,
+                    noDamage: state.noDamage,
+                    noObstacles: state.noObstacles
+                });
+                syncHangarOptionControls();
+                showToast(state.noDamage ? 'SIN DAÑO ACTIVADO' : 'SIN DAÑO DESACTIVADO');
+            });
+
+            document.getElementById('noObstaclesBtn')?.addEventListener('click', () => {
+                AudioEngine.resume();
+                state.noObstacles = !state.noObstacles;
+                saveRaceOptions({
+                    totalLaps: state.totalLaps,
+                    noDamage: state.noDamage,
+                    noObstacles: state.noObstacles
+                });
+                syncHangarOptionControls();
+                showToast(state.noObstacles ? 'SIN OBSTÁCULOS ACTIVADO' : 'SIN OBSTÁCULOS DESACTIVADO');
+            });
+        }
+
+        function bindActionControls() {
+            document.getElementById('launchRaceBtn')?.addEventListener('click', enterRace);
+
+            const toggleMute = () => {
+                AudioEngine.resume();
+                AudioEngine.setMuted(!AudioEngine.isMuted());
+                RadioEngine.syncMute();
+            };
+            document.getElementById('hangarMuteBtn')?.addEventListener('click', toggleMute);
+            document.getElementById('hudMuteBtn')?.addEventListener('click', toggleMute);
+
+            document.getElementById('hudCinemaBtn')?.addEventListener('click', toggleCinemaHud);
+            document.getElementById('cinemaHudBtn')?.addEventListener('click', toggleCinemaHud);
+
+            document.getElementById('hudFsBtn')?.addEventListener('click', toggleFullscreen);
+            document.getElementById('cinemaFsBtn')?.addEventListener('click', toggleFullscreen);
+
+            document.getElementById('hudPauseBtn')?.addEventListener('click', () => {
+                if (state.mode === 'race') showEndModal('paused');
+            });
+            document.getElementById('hudRestartBtn')?.addEventListener('click', enterRace);
+
+            document.getElementById('modalPrimaryBtn')?.addEventListener('click', () => {
+                if (state.mode === 'paused') {
+                    document.getElementById('modalOverlay').classList.add('hidden');
+                    state.mode = 'race';
+                    state.lastTime = performance.now();
+                    AudioEngine.resume();
+                } else {
+                    enterRace();
+                }
+            });
+            document.getElementById('modalRestartBtn')?.addEventListener('click', enterRace);
+            document.getElementById('modalHangarBtn')?.addEventListener('click', returnToHangar);
+
+            const bindTouch = (id, prop) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    AudioEngine.resume();
+                    input[prop] = true;
+                    el.classList.add('is-pressed');
+                });
+                const release = () => {
+                    input[prop] = false;
+                    el.classList.remove('is-pressed');
+                };
+                el.addEventListener('pointerup', release);
+                el.addEventListener('pointercancel', release);
+                el.addEventListener('pointerleave', release);
+            };
+            bindTouch('touchLeft', 'left');
+            bindTouch('touchRight', 'right');
+            bindTouch('touchBoost', 'boost');
+            document.getElementById('touchPulse')?.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                AudioEngine.resume();
+                triggerEmpPulse();
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            if (!webglReady || !renderer || !camera) return;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+
+        // Boot
+        initThree();
+        buildCircuitSelector();
+        bindHangarOptionControls();
+        bindActionControls();
+        RadioEngine.init();
+        syncHangarOptionControls();
+        buildDock();
+        setCircuit(state.circuitIdx);
+        if (webglReady && trackGroup) trackGroup.visible = false;
+        setHangarShip(state.shipIdx);
+        if (webglReady && trackGroup) trackGroup.visible = false;
+        window.addEventListener('pointerdown', () => RadioEngine.ensureContinuousPlay(), { once: false });
+        window.addEventListener('keydown', () => RadioEngine.ensureContinuousPlay(), { once: false });
+        state.lastTime = performance.now();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
