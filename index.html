@@ -452,7 +452,7 @@
 
         .ship-dock {
             display: grid;
-            grid-template-columns: repeat(14, minmax(0, 1fr));
+            grid-template-columns: repeat(16, minmax(0, 1fr));
             gap: 5px;
             background: var(--bg-glass-strong);
             border: 1px solid var(--border-subtle);
@@ -462,14 +462,14 @@
             pointer-events: auto;
         }
 
-        @media (max-width: 1080px) {
-            .ship-dock { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        @media (max-width: 1180px) {
+            .ship-dock { grid-template-columns: repeat(8, minmax(0, 1fr)); }
         }
 
         @media (max-width: 920px) {
             .hangar-body { flex-direction: column; justify-content: flex-end; align-items: stretch; }
             .ship-dossier { width: 100%; }
-            .ship-dock { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+            .ship-dock { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
 
         .ship-slot {
@@ -637,7 +637,7 @@
             <header class="hangar-top">
                 <div class="hangar-brand">
                     <h1>Project | <span>αccelerate</span></h1>
-                    <p>Arrastra para orbitar · 14 naves 3D · 11 circuitos · αccelerate Radio</p>
+                    <p>Arrastra para orbitar · 16 naves 3D · 13 circuitos · αccelerate Radio</p>
                 </div>
                 <div class="hud-group">
                     <div class="radio-widget" id="hangarRadioWidget" aria-label="Radio del juego">
@@ -670,7 +670,7 @@
             <div class="hangar-body">
                 <aside class="ship-dossier">
                     <div class="dossier-header">
-                        <span class="ship-code" id="dossierCode">01 / 14</span>
+                        <span class="ship-code" id="dossierCode">01 / 16</span>
                         <span class="ship-accent-dot" id="dossierDot"></span>
                     </div>
                     <h2 class="ship-name" id="dossierName">Valkyrie Interceptor</h2>
@@ -684,7 +684,7 @@
                     <p class="ship-role" id="dossierRole">Swept delta wings, twin rear pods, razor-sharp apex stability.</p>
 
                     <div class="circuit-row">
-                        <label class="hud-label" for="circuitSelect">Circuit (11 Unique Tracks)</label>
+                        <label class="hud-label" for="circuitSelect">Circuit (13 Unique Tracks)</label>
                         <select class="circuit-select" id="circuitSelect" aria-label="Select 3D circuit"></select>
                     </div>
 
@@ -729,7 +729,7 @@
                 </aside>
             </div>
 
-            <div class="ship-dock" id="shipDock" role="tablist" aria-label="14 playable ships"></div>
+            <div class="ship-dock" id="shipDock" role="tablist" aria-label="16 playable ships"></div>
         </section>
 
         <div class="race-hud hidden" id="raceHud">
@@ -918,18 +918,9 @@
                 archColor: 0x1d3557,
                 fogDensity: 0.00095,
                 points: [
-                    [0,0,0],
-                    [290,65,-260],
-                    [620,125,-180],
-                    [780,45,120],
-                    [640,-55,440],
-                    [310,95,620],
-                    [-40,145,740],
-                    [-430,35,630],
-                    [-740,-45,350],
-                    [-810,85,-40],
-                    [-630,130,-390],
-                    [-280,52,-430]
+                    [0,0,0],[290,65,-260],[620,125,-180],[780,45,120],[640,-55,440],
+                    [310,95,620],[-40,145,740],[-430,35,630],[-740,-45,350],[-810,85,-40],
+                    [-630,130,-390],[-280,52,-430]
                 ]
             },
             {
@@ -940,15 +931,36 @@
                 railColor: 0x00f5a0,
                 archColor: 0x9b5de5,
                 points: [
-                    [0,0,0],
-                    [210,75,-180],
-                    [430,-35,-110],
-                    [390,95,160],
-                    [150,-65,360],
-                    [-160,85,390],
-                    [-410,-45,210],
-                    [-440,65,-140],
-                    [-190,-30,-310]
+                    [0,0,0],[210,75,-180],[430,-35,-110],[390,95,160],[150,-65,360],
+                    [-160,85,390],[-410,-45,210],[-440,65,-140],[-190,-30,-310]
+                ]
+            },
+            {
+                id: 'singularity-horizon',
+                name: '12 · Singularity Event Horizon (XXL-2)',
+                fogColor: 0x040109,
+                roadColor: 0x120a1f,
+                railColor: 0xff9f1c,
+                archColor: 0xb5179e,
+                fogDensity: 0.00105,
+                points: [
+                    [0,0,0],[260,115,-240],[560,40,-160],[690,-95,140],[540,-140,460],
+                    [230,85,620],[-120,165,650],[-460,20,510],[-670,-115,210],[-640,75,-160],
+                    [-410,135,-410],[-160,40,-350]
+                ]
+            },
+            {
+                id: 'nebula-abyssal-grand',
+                name: '13 · Nebula Abyssal Grand (XXL-3)',
+                fogColor: 0x030917,
+                roadColor: 0x09162b,
+                railColor: 0x38bdf8,
+                archColor: 0x7dd3fc,
+                fogDensity: 0.00085,
+                points: [
+                    [0,0,0],[320,90,-280],[690,155,-140],[910,35,190],[760,-95,540],
+                    [410,115,790],[-25,180,880],[-460,55,770],[-840,-85,460],
+                    [-960,95,40],[-780,165,-360],[-390,75,-510]
                 ]
             }
         ];
@@ -993,7 +1005,9 @@
             { id: 'shibuya', code: '11', name: 'Shibuya Overdrive', team: 'Kurogane Tokyo', logo: 'bolt', role: 'Chasis urbano de efecto suelo con alerón doble y escape central neon.', accent: '#00f5ff', hullColor: 0x0f1522, trimColor: 0x00f5ff, cockpitColor: 0xff2a85, stats: { speed: 96, handling: 91, boost: 89 }, thrusterOffsets: [[-1.05, 0.05, -2.6], [1.05, 0.05, -2.6], [0, -0.15, -2.85]] },
             { id: 'eclipse', code: '12', name: 'Eclipse Seraph', team: 'Obsidian Horizon', logo: 'star', role: 'Alas en media luna invertida con estabilizadores orbitales flotantes.', accent: '#ff9f1c', hullColor: 0x1a1210, trimColor: 0xff9f1c, cockpitColor: 0xffe066, stats: { speed: 91, handling: 94, boost: 95 }, thrusterOffsets: [[-1.55, 0.25, -2.3], [1.55, 0.25, -2.3]] },
             { id: 'hyperion', code: '13', name: 'Hyperion Veloce', team: 'Helios Skunkworks', logo: 'twin', role: 'Doble botalón de fibra abierta, cabina central suspendida y aleta de plasma giratoria.', accent: '#00f5a0', hullColor: 0x121c22, trimColor: 0x00f5a0, cockpitColor: 0xffe066, stats: { speed: 97, handling: 93, boost: 90 }, thrusterOffsets: [[-1.65, 0.05, -2.6], [1.65, 0.05, -2.6]] },
-            { id: 'nyx', code: '14', name: 'Nyx Sovereign', team: 'Vespera Labs', logo: 'crown', role: 'Crucero sigiloso de ala invertida con anillos propulsores gemelos y puntas articuladas.', accent: '#9b5de5', hullColor: 0x151022, trimColor: 0x9b5de5, cockpitColor: 0x00f5ff, stats: { speed: 96, handling: 95, boost: 93 }, thrusterOffsets: [[-1.4, 0.15, -2.5], [1.4, 0.15, -2.5], [0, 0.35, -2.7]] }
+            { id: 'nyx', code: '14', name: 'Nyx Sovereign', team: 'Vespera Labs', logo: 'crown', role: 'Crucero sigiloso de ala invertida con anillos propulsores gemelos y puntas articuladas.', accent: '#9b5de5', hullColor: 0x151022, trimColor: 0x9b5de5, cockpitColor: 0x00f5ff, stats: { speed: 96, handling: 95, boost: 93 }, thrusterOffsets: [[-1.4, 0.15, -2.5], [1.4, 0.15, -2.5], [0, 0.35, -2.7]] },
+            { id: 'lynx', code: '15', name: 'Lynx GT-Apex', team: 'Felis Motorsport', logo: 'lynx', role: 'Hiper-interceptor azul zafiro con alas diedras invertidas, góndolas en ángulo y aletas vectoriales.', accent: '#1d9bf0', hullColor: 0x081a38, trimColor: 0x1d9bf0, cockpitColor: 0x7ce8ff, stats: { speed: 98, handling: 96, boost: 91 }, thrusterOffsets: [[-1.85, 0.22, -2.75], [1.85, 0.22, -2.75], [0, -0.05, -3.15]] },
+            { id: 'thalassa', code: '16', name: 'Thalassa Manta', team: 'Abyssal Foundry', logo: 'manta', role: 'Interceptor pelágico con cuernos cefálicos, alas arqueadas en doble plano y anillos de vórtice.', accent: '#38bdf8', hullColor: 0x061529, trimColor: 0x38bdf8, cockpitColor: 0xbae6fd, stats: { speed: 99, handling: 97, boost: 95 }, thrusterOffsets: [[-1.5, 0.0, -2.4], [1.5, 0.0, -2.4], [0, 0.35, -2.7]] }
         ];
 
         function renderTeamLogo(ship) {
@@ -1012,7 +1026,9 @@
                 bolt: `<path d="M13 2L4.5 13H11L10 22L19.5 10.5H13L13 2Z" fill="${c}"/>`,
                 star: `<path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="${c}"/>`,
                 twin: `<path d="M5 4H9V20H5V4ZM15 4H19V20H15V4ZM9 11H15V13H9V11Z" fill="${c}"/>`,
-                crown: `<path d="M3 18L5 7L12 13L19 7L21 18H3Z" fill="none" stroke="${c}" stroke-width="2"/><circle cx="12" cy="6" r="2" fill="#ffffff"/>`
+                crown: `<path d="M3 18L5 7L12 13L19 7L21 18H3Z" fill="none" stroke="${c}" stroke-width="2"/><circle cx="12" cy="6" r="2" fill="#ffffff"/>`,
+                lynx: `<path d="M3 14L11 11L21 14M5 17L11 14L19 17M12 4L15 12L12 20L9 12L12 4Z" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>`,
+                manta: `<path d="M2 12C6 7 10 6 12 9C14 6 18 7 22 12C17 15 14 15 12 21C10 15 7 15 2 12Z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.2" fill="#ffffff"/>`
             };
             return `<svg viewBox="0 0 24 24" aria-hidden="true">${glyphs[ship.logo] || glyphs.wing}</svg>`;
         }
@@ -1276,7 +1292,6 @@
                     break;
                 }
                 case 'hyperion': {
-                    // Doble botalón abierto + cabina central suspendida + aleta giratoria
                     addPart(new THREE.ConeGeometry(0.55, 6.2, 6), hullMat, [-1.65, 0.05, 0.2], [Math.PI / 2, 0, 0]);
                     addPart(new THREE.ConeGeometry(0.55, 6.2, 6), hullMat, [1.65, 0.05, 0.2], [Math.PI / 2, 0, 0]);
                     addPart(new THREE.BoxGeometry(3.4, 0.16, 1.3), trimMat, [0, 0.0, 0.65]);
@@ -1287,7 +1302,6 @@
                     break;
                 }
                 case 'nyx': {
-                    // Crucero sigiloso de ala invertida + anillos propulsores gemelos
                     addPart(new THREE.ConeGeometry(1.15, 6.0, 5), hullMat, [0, 0.05, 0.5], [Math.PI / 2, Math.PI, 0], [1.25, 1, 0.42]);
                     addPart(new THREE.BoxGeometry(6.4, 0.16, 1.8), hullMat, [0, 0.0, -0.6], [0, 0, 0]);
                     addPart(new THREE.BoxGeometry(2.8, 0.14, 0.9), trimMat, [-2.7, 0.35, 0.55], [0, -0.42, 0.25]);
@@ -1296,6 +1310,49 @@
                     const haloR = addPart(new THREE.TorusGeometry(0.62, 0.09, 10, 24), trimMat, [1.4, 0.15, -2.4]);
                     addPart(new THREE.SphereGeometry(0.52, 12, 10), canopyMat, [0, 0.36, 0.65], [0, 0, 0], [0.9, 0.55, 2.0]);
                     animParts.spinners.push(haloL, haloR);
+                    break;
+                }
+                case 'lynx': {
+                    const cobaltMat = new THREE.MeshStandardMaterial({ color: 0x0e3b7a, metalness: 0.72, roughness: 0.22 });
+                    const darkAlloyMat = new THREE.MeshStandardMaterial({ color: 0x070d19, metalness: 0.78, roughness: 0.32 });
+                    addPart(new THREE.CylinderGeometry(0.32, 0.92, 6.9, 6), hullMat, [0, 0.04, 0.25], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.BoxGeometry(0.28, 0.14, 5.6), trimMat, [0, 0.52, 0.2]);
+                    addPart(new THREE.BoxGeometry(1.18, 0.42, 2.2), darkAlloyMat, [0, -0.36, 0.85], [-0.14, 0, 0]);
+                    addPart(new THREE.SphereGeometry(0.62, 16, 12), canopyMat, [0, 0.44, 0.95], [0.18, 0, 0], [0.86, 0.56, 2.35]);
+                    addPart(new THREE.BoxGeometry(3.6, 0.12, 1.35), cobaltMat, [-1.95, -0.32, -0.25], [0, 0.32, -0.34]);
+                    addPart(new THREE.BoxGeometry(3.6, 0.12, 1.35), cobaltMat, [1.95, -0.32, -0.25], [0, -0.32, 0.34]);
+                    addPart(new THREE.ConeGeometry(0.24, 2.4, 4), trimMat, [-3.55, -0.88, -0.75], [Math.PI / 2, 0, 0.25]);
+                    addPart(new THREE.ConeGeometry(0.24, 2.4, 4), trimMat, [3.55, -0.88, -0.75], [Math.PI / 2, 0, -0.25]);
+                    addPart(new THREE.CylinderGeometry(0.46, 0.62, 3.8, 12), hullMat, [-1.85, 0.22, -1.05], [Math.PI / 2, 0.12, -0.24]);
+                    addPart(new THREE.CylinderGeometry(0.46, 0.62, 3.8, 12), hullMat, [1.85, 0.22, -1.05], [Math.PI / 2, -0.12, 0.24]);
+                    const ringL = addPart(new THREE.TorusGeometry(0.64, 0.08, 10, 28), trimMat, [-1.85, 0.22, -2.55], [0, 0, -0.24]);
+                    const ringR = addPart(new THREE.TorusGeometry(0.64, 0.08, 10, 28), trimMat, [1.85, 0.22, -2.55], [0, 0, 0.24]);
+                    addPart(new THREE.BoxGeometry(0.16, 1.85, 1.25), cobaltMat, [-1.35, 1.05, -2.15], [-0.28, 0, 0.48]);
+                    addPart(new THREE.BoxGeometry(0.16, 1.85, 1.25), cobaltMat, [1.35, 1.05, -2.15], [-0.28, 0, -0.48]);
+                    const ventralFin = addPart(new THREE.OctahedronGeometry(0.75, 0), trimMat, [0, -0.88, -2.25], [0, 0, 0], [0.16, 1.25, 0.95]);
+                    animParts.spinners.push(ringL, ringR, ventralFin);
+                    break;
+                }
+                case 'thalassa': {
+                    const abyssMat = new THREE.MeshStandardMaterial({ color: 0x0c2d52, metalness: 0.74, roughness: 0.2 });
+                    const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x06101e, metalness: 0.82, roughness: 0.3 });
+                    // Cuerpo central de mantarraya y cresta dorsal
+                    addPart(new THREE.SphereGeometry(1.15, 18, 14), hullMat, [0, 0.02, -0.2], [0, 0, 0], [1.45, 0.42, 2.75]);
+                    addPart(new THREE.BoxGeometry(0.22, 1.45, 2.4), trimMat, [0, 0.78, -0.85], [-0.32, 0, 0]);
+                    // Cuernos cefálicos adelantados
+                    addPart(new THREE.ConeGeometry(0.32, 3.1, 6), abyssMat, [-0.95, -0.06, 2.15], [Math.PI / 2.25, -0.34, 0.18]);
+                    addPart(new THREE.ConeGeometry(0.32, 3.1, 6), abyssMat, [0.95, -0.06, 2.15], [Math.PI / 2.25, 0.34, -0.18]);
+                    // Alas arqueadas en doble plano
+                    const wingUpperL = addPart(new THREE.TorusGeometry(2.55, 0.22, 10, 26, Math.PI * 0.62), abyssMat, [-1.45, 0.35, -0.45], [Math.PI / 2, 0.22, Math.PI * 0.68]);
+                    const wingUpperR = addPart(new THREE.TorusGeometry(2.55, 0.22, 10, 26, Math.PI * 0.62), abyssMat, [1.45, 0.35, -0.45], [Math.PI / 2, -0.22, -Math.PI * 0.3]);
+                    addPart(new THREE.BoxGeometry(7.2, 0.14, 1.55), ridgeMat, [0, -0.18, -0.95], [0, 0, 0]);
+                    // Estabilizadores traseros inclinados y anillos de vórtice
+                    addPart(new THREE.BoxGeometry(0.16, 1.65, 1.35), trimMat, [-1.25, 0.72, -2.25], [-0.25, 0, 0.55]);
+                    addPart(new THREE.BoxGeometry(0.16, 1.65, 1.35), trimMat, [1.25, 0.72, -2.25], [-0.25, 0, -0.55]);
+                    const vortexL = addPart(new THREE.TorusGeometry(0.56, 0.08, 10, 24), trimMat, [-1.5, 0.0, -2.45]);
+                    const vortexR = addPart(new THREE.TorusGeometry(0.56, 0.08, 10, 24), trimMat, [1.5, 0.0, -2.45]);
+                    addPart(new THREE.SphereGeometry(0.54, 14, 12), canopyMat, [0, 0.36, 0.85], [0.15, 0, 0], [0.95, 0.48, 2.05]);
+                    animParts.spinners.push(wingUpperL, wingUpperR, vortexL, vortexR);
                     break;
                 }
             }
@@ -1322,7 +1379,7 @@
                 scene = new THREE.Scene();
                 scene.background = new THREE.Color(0x000000);
                 scene.fog = new THREE.FogExp2(0x000000, 0.0022);
-                camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 2600);
+                camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 2800);
                 scene.add(new THREE.AmbientLight(0x98a4b8, 1.2));
                 const dirLight = new THREE.DirectionalLight(0xffffff, 1.55);
                 dirLight.position.set(180, 360, 220);
@@ -1332,7 +1389,7 @@
                 scene.add(pinkLight);
 
                 const starVerts = [];
-                for (let i = 0; i < 1100; i++) starVerts.push((Math.random() - 0.5) * 2400, (Math.random() - 0.3) * 900, (Math.random() - 0.5) * 2400);
+                for (let i = 0; i < 1100; i++) starVerts.push((Math.random() - 0.5) * 2600, (Math.random() - 0.3) * 950, (Math.random() - 0.5) * 2600);
                 const starGeo = new THREE.BufferGeometry();
                 starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
                 scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, transparent: true, opacity: 0.65 })));
@@ -1368,6 +1425,27 @@
             return sprite;
         }
 
+        function createNebulaCloudSprite(innerHex, outerHex) {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 124);
+            grad.addColorStop(0, innerHex);
+            grad.addColorStop(0.55, outerHex);
+            grad.addColorStop(1, 'rgba(3, 9, 23, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 256);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: new THREE.CanvasTexture(c),
+                transparent: true,
+                opacity: 0.42,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            }));
+            sprite.scale.set(420, 260, 1);
+            return sprite;
+        }
+
         function rebuildTrackRibbon() {
             if (!webglReady || !trackGroup) return;
             const circuitIdx = (typeof state !== 'undefined' && state) ? state.circuitIdx : 0;
@@ -1383,6 +1461,8 @@
             trackGroup.userData.gyroRings = [];
             trackGroup.userData.petals = null;
             trackGroup.userData.shards = null;
+            trackGroup.userData.accretionDisk = null;
+            trackGroup.userData.nebulaClouds = [];
 
             if (scene) {
                 scene.background = new THREE.Color(circuit.fogColor);
@@ -1518,7 +1598,6 @@
                     trackGroup.add(spire);
                 }
             } else if (circuit.id === 'glacial-monolith') {
-                // 10 · GLACIAL MONOLITH GRAND (BLANCO, EL MÁS GRANDE): Monolitos polares + arcos de hielo + cristales flotantes
                 const iceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdbeeff, emissiveIntensity: 0.28, roughness: 0.18, metalness: 0.15 });
                 const trimMat = new THREE.MeshStandardMaterial({ color: 0x00a8e8, emissive: 0x0077b6, emissiveIntensity: 0.4 });
                 for (let i = 0; i < 18; i++) {
@@ -1549,7 +1628,6 @@
                 trackGroup.add(shards);
                 trackGroup.userData.shards = shards;
             } else if (circuit.id === 'astral-leviathan') {
-                // 11 · ASTRAL LEVIATHAN CORRIDOR: Anillos hexagonales + columnas orbitales esmeralda/violeta
                 const hexMat = new THREE.MeshBasicMaterial({ color: 0x00f5a0, wireframe: true });
                 const pillarMat = new THREE.MeshStandardMaterial({ color: 0x9b5de5, emissive: 0x5a189a, emissiveIntensity: 0.55 });
                 for (let i = 0; i < 12; i++) {
@@ -1566,6 +1644,104 @@
                     pillar.position.copy(pt).addScaledVector(right, (i % 2 === 0 ? -1 : 1) * (TRACK_HALF_WIDTH + 22));
                     trackGroup.add(pillar);
                 }
+            } else if (circuit.id === 'singularity-horizon') {
+                const center = new THREE.Vector3(0, 20, 120);
+                const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(78, 32, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+                coreSphere.position.copy(center);
+                trackGroup.add(coreSphere);
+
+                const diskGroup = new THREE.Group();
+                diskGroup.position.copy(center);
+                [112, 146, 184, 226].forEach((rad, idx) => {
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(rad, 2.4 - idx * 0.35, 10, 72),
+                        new THREE.MeshBasicMaterial({ color: idx % 2 === 0 ? 0xff9f1c : 0xb5179e, transparent: true, opacity: 0.72 - idx * 0.1 })
+                    );
+                    ring.rotation.x = Math.PI * 0.42 + idx * 0.08;
+                    diskGroup.add(ring);
+                });
+                trackGroup.add(diskGroup);
+                trackGroup.userData.accretionDisk = diskGroup;
+
+                for (let i = 0; i < 14; i++) {
+                    const t = i / 14;
+                    const pt = trackCurve.getPointAt(t);
+                    const tan = trackCurve.getTangentAt(t).normalize();
+                    const lens = new THREE.Mesh(new THREE.TorusGeometry(TRACK_HALF_WIDTH * 1.55, 0.65, 8, 32), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff9f1c : 0x72efdd, wireframe: true }));
+                    lens.position.copy(pt); lens.lookAt(pt.clone().add(tan));
+                    trackGroup.add(lens);
+                    trackGroup.userData.gyroRings.push({ mesh: lens, speed: (i % 2 === 0 ? 1 : -1) * 0.7 });
+                }
+
+                const shardVerts = [];
+                for (let s = 0; s < 850; s++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const r = 95 + Math.random() * 580;
+                    shardVerts.push(center.x + Math.cos(angle) * r, center.y + (Math.random() - 0.5) * 190, center.z + Math.sin(angle) * r);
+                }
+                const shardGeo = new THREE.BufferGeometry();
+                shardGeo.setAttribute('position', new THREE.Float32BufferAttribute(shardVerts, 3));
+                const shards = new THREE.Points(shardGeo, new THREE.PointsMaterial({ color: 0xffc971, size: 3.1, transparent: true, opacity: 0.85 }));
+                trackGroup.add(shards);
+                trackGroup.userData.shards = shards;
+            } else if (circuit.id === 'nebula-abyssal-grand') {
+                const center = new THREE.Vector3(0, 85, 220);
+                // Nubes de nebulosa azul oscuro con destellos celestes
+                for (let n = 0; n < 18; n++) {
+                    const angle = (n / 18) * Math.PI * 2;
+                    const rad = 240 + (n % 3) * 260;
+                    const isCyan = n % 3 === 0;
+                    const cloud = createNebulaCloudSprite(
+                        isCyan ? 'rgba(56, 189, 248, 0.58)' : 'rgba(29, 78, 216, 0.52)',
+                        isCyan ? 'rgba(14, 116, 144, 0.22)' : 'rgba(15, 23, 42, 0.18)'
+                    );
+                    cloud.position.set(
+                        center.x + Math.cos(angle) * rad,
+                        center.y + Math.sin(n * 1.4) * 190,
+                        center.z + Math.sin(angle) * rad
+                    );
+                    cloud.scale.set(520 + (n % 4) * 140, 290 + (n % 3) * 90, 1);
+                    trackGroup.add(cloud);
+                    trackGroup.userData.nebulaClouds.push({ mesh: cloud, baseRot: angle, speed: (n % 2 === 0 ? 1 : -1) * 0.04 });
+                }
+
+                // Filamentos orbitales y portales celestes sobre el trazado
+                const filamentGroup = new THREE.Group();
+                filamentGroup.position.copy(center);
+                [170, 260, 360].forEach((r, idx) => {
+                    const torus = new THREE.Mesh(
+                        new THREE.TorusGeometry(r, 1.3 - idx * 0.25, 8, 84),
+                        new THREE.MeshBasicMaterial({ color: idx === 1 ? 0x7dd3fc : 0x1d4ed8, transparent: true, opacity: 0.48 })
+                    );
+                    torus.rotation.set(Math.PI * 0.35 + idx * 0.12, idx * 0.25, 0);
+                    filamentGroup.add(torus);
+                });
+                trackGroup.add(filamentGroup);
+                trackGroup.userData.accretionDisk = filamentGroup;
+
+                for (let i = 0; i < 16; i++) {
+                    const t = i / 16;
+                    const pt = trackCurve.getPointAt(t);
+                    const tan = trackCurve.getTangentAt(t).normalize();
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(TRACK_HALF_WIDTH * 1.48, 0.55, 8, 36),
+                        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0x60a5fa, wireframe: true })
+                    );
+                    ring.position.copy(pt); ring.lookAt(pt.clone().add(tan));
+                    trackGroup.add(ring);
+                    trackGroup.userData.gyroRings.push({ mesh: ring, speed: (i % 2 === 0 ? 1 : -1) * 0.45 });
+                }
+
+                const shardVerts = [];
+                for (let s = 0; s < 1400; s++) {
+                    const pt = trackCurve.getPointAt(Math.random());
+                    shardVerts.push(pt.x + (Math.random() - 0.5) * 320, pt.y + (Math.random() - 0.35) * 180, pt.z + (Math.random() - 0.5) * 320);
+                }
+                const shardGeo = new THREE.BufferGeometry();
+                shardGeo.setAttribute('position', new THREE.Float32BufferAttribute(shardVerts, 3));
+                const shards = new THREE.Points(shardGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 3.3, transparent: true, opacity: 0.85 }));
+                trackGroup.add(shards);
+                trackGroup.userData.shards = shards;
             } else {
                 const archMat = new THREE.MeshBasicMaterial({ color: circuit.archColor, wireframe: true });
                 for (let c = 0; c < 8; c++) {
@@ -1616,7 +1792,7 @@
             totalLaps: initialOpts.totalLaps, noDamage: initialOpts.noDamage, noObstacles: initialOpts.noObstacles,
             bestLap: loadBestLap(CIRCUITS[initialCircuitIdx].id), cinemaHud: false,
             hangarYaw: 0.45, hangarPitch: 0.16, draggingHangar: false, dragLastX: 0, dragLastY: 0,
-            progress: 0, lap: 1, lapTime: 0, totalTime: 0, score: 0, speed: 0,
+            progress: 0, lap: 1, lapTime: 0, totalTime: 0, score: 0, speed: 65,
             lateral: 0, lateralOffset: 0, lateralVel: 0, roll: 0, yawOffset: 0, pitch: 0,
             nitro: 100, hull: 100, boosting: false, pulseCd: 0, invuln: 0, wallScrapeCd: 0,
             entities: [], rivals: [], lastTime: 0, toastTimer: null
@@ -1849,7 +2025,9 @@
                 trackGroup?.userData?.floatingSigns?.forEach((s) => { s.position.y = s.userData.baseY + Math.sin(state.totalTime * 1.8 + s.userData.phase) * 1.6; });
                 trackGroup?.userData?.gyroRings?.forEach((g) => { g.mesh.rotation.z += dt * g.speed; });
                 if (trackGroup?.userData?.petals) trackGroup.userData.petals.rotation.y += dt * 0.12;
-                if (trackGroup?.userData?.shards) trackGroup.userData.shards.rotation.y -= dt * 0.08;
+                if (trackGroup?.userData?.shards) trackGroup.userData.shards.rotation.y -= dt * 0.09;
+                if (trackGroup?.userData?.accretionDisk) trackGroup.userData.accretionDisk.rotation.z += dt * 0.28;
+                trackGroup?.userData?.nebulaClouds?.forEach((nc) => { nc.mesh.material.rotation += dt * nc.speed; });
             }
 
             AudioEngine.updateEngine(state.speed / 170, state.boosting, true);
