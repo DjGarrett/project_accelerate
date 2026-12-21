@@ -518,10 +518,10 @@
             text-align: center;
         }
 
-        /* 10-ship dock */
+        /* 12-ship dock */
         .ship-dock {
             display: grid;
-            grid-template-columns: repeat(10, minmax(0, 1fr));
+            grid-template-columns: repeat(12, minmax(0, 1fr));
             gap: 6px;
             background: var(--bg-glass-strong);
             border: 1px solid var(--border-subtle);
@@ -541,7 +541,7 @@
                 width: 100%;
             }
             .ship-dock {
-                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-columns: repeat(6, minmax(0, 1fr));
             }
         }
 
@@ -851,7 +851,7 @@
             <header class="hangar-top">
                 <div class="hangar-brand">
                     <h1>Project | <span>αccelerate</span></h1>
-                    <p>Arrastra para orbitar · 10 naves 3D · 6 circuitos · αccelerate Radio</p>
+                    <p>Arrastra para orbitar · 12 naves 3D · 9 circuitos · αccelerate Radio</p>
                 </div>
                 <div class="hud-group">
                     <div class="radio-widget" id="hangarRadioWidget" aria-label="Radio del juego">
@@ -884,7 +884,7 @@
             <div class="hangar-body">
                 <aside class="ship-dossier">
                     <div class="dossier-header">
-                        <span class="ship-code" id="dossierCode">01 / 10</span>
+                        <span class="ship-code" id="dossierCode">01 / 12</span>
                         <span class="ship-accent-dot" id="dossierDot"></span>
                     </div>
                     <h2 class="ship-name" id="dossierName">Valkyrie Interceptor</h2>
@@ -898,7 +898,7 @@
                     <p class="ship-role" id="dossierRole">Swept delta wings, twin rear pods, razor-sharp apex stability.</p>
 
                     <div class="circuit-row">
-                        <label class="hud-label" for="circuitSelect">Circuit (6 Unique Tracks)</label>
+                        <label class="hud-label" for="circuitSelect">Circuit (9 Unique Tracks)</label>
                         <select class="circuit-select" id="circuitSelect" aria-label="Select 3D circuit"></select>
                     </div>
 
@@ -943,7 +943,7 @@
                 </aside>
             </div>
 
-            <div class="ship-dock" id="shipDock" role="tablist" aria-label="10 playable ships"></div>
+            <div class="ship-dock" id="shipDock" role="tablist" aria-label="12 playable ships"></div>
         </section>
 
         <!-- RACE HUD -->
@@ -1060,7 +1060,7 @@
 
     <script>
         /* =====================================================================
-           1. STORAGE & 10 PLAYABLE 3D SHIP DEFINITIONS
+           1. STORAGE & 12 PLAYABLE 3D SHIP DEFINITIONS
            ===================================================================== */
         const SHIP_STORAGE_KEY = 'alpha_slipstream_3d_ship_v1';
         const CIRCUIT_STORAGE_KEY = 'alpha_slipstream_3d_circuit_v1';
@@ -1185,6 +1185,67 @@
                     [-195, 64, 145],
                     [-285, 24, -35],
                     [-165, 40, -195]
+                ]
+            },
+            {
+                id: 'neo-tokyo-expressway',
+                name: '07 · Neo-Tokyo Expressway',
+                fogColor: 0x070412,
+                roadColor: 0x101322,
+                railColor: 0x00f5ff,
+                archColor: 0xff2a85,
+                points: [
+                    [0, 0, 0],
+                    [115, 14, -95],
+                    [235, 34, -145],
+                    [310, 48, -25],
+                    [245, 22, 115],
+                    [130, 8, 130],
+                    [65, 36, 225],
+                    [-85, 52, 240],
+                    [-215, 26, 155],
+                    [-290, 12, 15],
+                    [-215, 30, -135],
+                    [-95, 16, -155]
+                ]
+            },
+            {
+                id: 'sakura-driftway',
+                name: '08 · Sakura Driftway',
+                fogColor: 0x12060e,
+                roadColor: 0x1f111c,
+                railColor: 0xff9ec7,
+                archColor: 0xffe6f2,
+                points: [
+                    [0, 0, 0],
+                    [90, 18, -125],
+                    [225, 40, -110],
+                    [265, 16, 45],
+                    [165, -8, 185],
+                    [25, 20, 210],
+                    [-95, 38, 250],
+                    [-235, 22, 140],
+                    [-225, -4, -30],
+                    [-115, 14, -120]
+                ]
+            },
+            {
+                id: 'solar-spire',
+                name: '09 · Solar Spire Ring',
+                fogColor: 0x0d0602,
+                roadColor: 0x1f140d,
+                railColor: 0xff9f1c,
+                archColor: 0xffe066,
+                points: [
+                    [0, 0, 0],
+                    [145, 42, -110],
+                    [280, 74, 20],
+                    [210, 32, 185],
+                    [45, -14, 255],
+                    [-130, 26, 215],
+                    [-275, 68, 85],
+                    [-240, 22, -110],
+                    [-105, -12, -195]
                 ]
             }
         ];
@@ -1355,6 +1416,34 @@
                 cockpitColor: 0xff6ec7,
                 stats: { speed: 93, handling: 89, boost: 94 },
                 thrusterOffsets: [[-0.9, 0.0, -2.7], [0.9, 0.0, -2.7]]
+            },
+            {
+                id: 'shibuya',
+                code: '11',
+                name: 'Shibuya Overdrive',
+                team: 'Kurogane Tokyo',
+                logo: 'bolt',
+                role: 'Chasis urbano de efecto suelo con alerón doble y escape central neon.',
+                accent: '#00f5ff',
+                hullColor: 0x0f1522,
+                trimColor: 0x00f5ff,
+                cockpitColor: 0xff2a85,
+                stats: { speed: 96, handling: 91, boost: 89 },
+                thrusterOffsets: [[-1.05, 0.05, -2.6], [1.05, 0.05, -2.6], [0, -0.15, -2.85]]
+            },
+            {
+                id: 'eclipse',
+                code: '12',
+                name: 'Eclipse Seraph',
+                team: 'Obsidian Horizon',
+                logo: 'star',
+                role: 'Alas en media luna invertida con estabilizadores orbitales flotantes.',
+                accent: '#ff9f1c',
+                hullColor: 0x1a1210,
+                trimColor: 0xff9f1c,
+                cockpitColor: 0xffe066,
+                stats: { speed: 91, handling: 94, boost: 95 },
+                thrusterOffsets: [[-1.55, 0.25, -2.3], [1.55, 0.25, -2.3]]
             }
         ];
 
@@ -1370,7 +1459,9 @@
                 crest: `<path d="M5 18C6 9 11 4 19 4C16 10 17 15 20 19L12 15L5 18Z" fill="${c}"/>`,
                 orbit: `<circle cx="12" cy="12" r="4" fill="${c}"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-28 12 12)" fill="none" stroke="#ffffff" stroke-width="1.7"/>`,
                 fang: `<path d="M3 7L12 11L21 7L17.5 19L12 14L6.5 19L3 7Z" fill="${c}"/>`,
-                halo: `<circle cx="12" cy="12" r="7.5" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/>`
+                halo: `<circle cx="12" cy="12" r="7.5" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/>`,
+                bolt: `<path d="M13 2L4.5 13H11L10 22L19.5 10.5H13L13 2Z" fill="${c}"/>`,
+                star: `<path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="${c}"/>`
             };
             const body = glyphs[ship.logo] || glyphs.wing;
             return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -1602,7 +1693,6 @@
                     extIdx += 1;
                     applySource(playing);
                 } else {
-                    // Skip missing format after trying extensions
                     index = (index + 1) % RADIO_TRACKS.length;
                     extIdx = 0;
                     syncUi();
@@ -1643,8 +1733,9 @@
                 }
             };
         })();
+
         /* =====================================================================
-           3. PROCEDURAL 3D SHIP BUILDER (10 DISTINCT SILHOUETTES)
+           3. PROCEDURAL 3D SHIP BUILDER (12 DISTINCT SILHOUETTES)
            ===================================================================== */
         function buildShipMesh(shipDef) {
             const root = new THREE.Group();
@@ -1767,6 +1858,26 @@
                     animParts.spinners.push(halo);
                     break;
                 }
+                case 'shibuya': {
+                    addPart(new THREE.BoxGeometry(2.1, 0.65, 5.6), hullMat, [0, -0.05, 0.1]);
+                    addPart(new THREE.BoxGeometry(5.2, 0.14, 1.35), hullMat, [0, -0.18, -1.0]);
+                    addPart(new THREE.BoxGeometry(0.18, 0.95, 2.2), trimMat, [-2.6, 0.25, -1.1], [0, 0, -0.18]);
+                    addPart(new THREE.BoxGeometry(0.18, 0.95, 2.2), trimMat, [2.6, 0.25, -1.1], [0, 0, 0.18]);
+                    addPart(new THREE.BoxGeometry(4.4, 0.14, 0.55), trimMat, [0, 0.85, -2.25]);
+                    addPart(new THREE.BoxGeometry(0.18, 0.9, 0.4), hullMat, [-1.4, 0.42, -2.25]);
+                    addPart(new THREE.BoxGeometry(0.18, 0.9, 0.4), hullMat, [1.4, 0.42, -2.25]);
+                    addPart(new THREE.BoxGeometry(1.15, 0.34, 1.85), canopyMat, [0, 0.38, 0.8]);
+                    break;
+                }
+                case 'eclipse': {
+                    addPart(new THREE.ConeGeometry(0.9, 5.6, 5), hullMat, [0, 0, 0.4], [Math.PI / 2, 0, 0], [1.1, 1, 0.55]);
+                    const arcL = addPart(new THREE.TorusGeometry(2.15, 0.18, 10, 28, Math.PI * 0.85), hullMat, [-1.2, 0.05, -0.35], [Math.PI / 2, 0, Math.PI * 0.55]);
+                    const arcR = addPart(new THREE.TorusGeometry(2.15, 0.18, 10, 28, Math.PI * 0.85), hullMat, [1.2, 0.05, -0.35], [Math.PI / 2, 0, -Math.PI * 0.4]);
+                    const coreRing = addPart(new THREE.TorusGeometry(1.15, 0.09, 8, 28), trimMat, [0, 0.2, -1.6], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.SphereGeometry(0.48, 12, 10), canopyMat, [0, 0.36, 0.95], [0, 0, 0], [0.85, 0.65, 2.0]);
+                    animParts.spinners.push(coreRing, arcL, arcR);
+                    break;
+                }
             }
 
             shipDef.thrusterOffsets.forEach(([tx, ty, tz]) => {
@@ -1818,7 +1929,6 @@
 
                 camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 900);
 
-                // Lighting
                 const ambient = new THREE.AmbientLight(0x8888aa, 1.15);
                 scene.add(ambient);
 
@@ -1830,7 +1940,6 @@
                 pinkLight.position.set(0, 40, 0);
                 scene.add(pinkLight);
 
-                // Starfield
                 const starGeo = new THREE.BufferGeometry();
                 const starVerts = [];
                 for (let i = 0; i < 900; i++) {
@@ -1844,17 +1953,14 @@
                 const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, transparent: true, opacity: 0.65 }));
                 scene.add(stars);
 
-                // Track ribbon
                 trackCurve = new THREE.CatmullRomCurve3(splinePoints, true, 'catmullrom', 0.5);
                 trackGroup = new THREE.Group();
                 scene.add(trackGroup);
 
-                // Hangar turntable
                 hangarGroup = new THREE.Group();
                 hangarGroup.position.set(0, 0, 0);
                 scene.add(hangarGroup);
 
-                // Race entities, rivals & player pivot
                 entitiesGroup = new THREE.Group();
                 rivalsGroup = new THREE.Group();
                 playerPivot = new THREE.Group();
@@ -1867,6 +1973,42 @@
             } catch {
                 webglReady = false;
             }
+        }
+
+        function createJapaneseSignSprite(text, colorHex, glowHex) {
+            const c = document.createElement('canvas');
+            c.width = 640;
+            c.height = 192;
+            const ctx = c.getContext('2d');
+
+            ctx.clearRect(0, 0, c.width, c.height);
+
+            // Marco neón flotante estilo holograma
+            ctx.fillStyle = 'rgba(8, 6, 16, 0.72)';
+            ctx.strokeStyle = colorHex;
+            ctx.lineWidth = 6;
+            ctx.shadowColor = glowHex;
+            ctx.shadowBlur = 18;
+            ctx.fillRect(20, 22, c.width - 40, c.height - 44);
+            ctx.strokeRect(20, 22, c.width - 40, c.height - 44);
+
+            // Ajusta tamaño si es "αccelerate" o texto en japonés
+            const isBrand = text.includes('αccelerate');
+            ctx.font = isBrand
+                ? 'bold 62px "Inter", "JetBrains Mono", sans-serif'
+                : 'bold 68px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = glowHex;
+            ctx.shadowBlur = 24;
+            ctx.fillText(text, c.width / 2, c.height / 2 + 4);
+
+            const tex = new THREE.CanvasTexture(c);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(isBrand ? 20 : 16, 5.5, 1);
+            return sprite;
         }
 
         function rebuildTrackRibbon() {
@@ -1946,7 +2088,64 @@
                 trackGroup.add(arch);
             }
 
-            // Ensure track visibility matches current mode (hidden in hangar preview, visible in race)
+            // Decoración cultural japonesa flotando a los alrededores
+            const japaneseWordsByCircuit = {
+                'neo-tokyo-expressway': [
+                    '加速',          // Kasoku (Aceleración)
+                    'αccelerate',
+                    '東京',          // Tokyo
+                    '超高速',        // Chōkōsoku (Ultra alta velocidad)
+                    'ブースト',      // Būsuto (Boost)
+                    'αccelerate',
+                    'ネオン',        // Neon
+                    '勝利',          // Shōri (Victoria)
+                    'ドリフト',      // Dorifuto (Drift)
+                    '無限'           // Mugen (Infinito)
+                ],
+                'sakura-driftway': [
+                    '桜',            // Sakura (Flor de cerezo)
+                    'αccelerate',
+                    '疾風',          // Shippū (Vendaval veloz)
+                    'ドリフト',      // Dorifuto (Drift)
+                    '花吹雪',        // Hanafubuki (Tormenta de pétalos)
+                    '挑戦',          // Chōsen (Desafío)
+                    'αccelerate',
+                    '極限',          // Kyokugen (Límite extremo)
+                    '栄光',          // Eikō (Gloria)
+                    '瞬速'           // Shunsoku (Velocidad instantánea)
+                ]
+            };
+
+            trackGroup.userData.floatingSigns = [];
+            const jpWords = japaneseWordsByCircuit[circuit.id];
+            if (jpWords) {
+                const isTokyo = circuit.id === 'neo-tokyo-expressway';
+                const signColor = isTokyo ? '#00f5ff' : '#ff9ec7';
+                const signGlow = isTokyo ? '#ff2a85' : '#ffe6f2';
+
+                jpWords.forEach((word, idx) => {
+                    const t = (idx + 0.5) / jpWords.length;
+                    const pt = trackCurve.getPointAt(t);
+                    const tan = trackCurve.getTangentAt(t).normalize();
+                    const right = new THREE.Vector3().crossVectors(tan, worldUp).normalize();
+
+                    // Alterna entre izquierda y derecha, flotando fuera de la pista
+                    const side = idx % 2 === 0 ? -1 : 1;
+                    const lateralDist = TRACK_HALF_WIDTH + 11 + (idx % 3) * 4;
+                    const baseHeight = 8 + (idx % 4) * 3.5;
+
+                    const sign = createJapaneseSignSprite(word, signColor, signGlow);
+                    sign.position.copy(pt)
+                        .addScaledVector(right, side * lateralDist)
+                        .add(new THREE.Vector3(0, baseHeight, 0));
+
+                    sign.userData.baseY = sign.position.y;
+                    sign.userData.phase = idx * 0.9;
+                    trackGroup.add(sign);
+                    trackGroup.userData.floatingSigns.push(sign);
+                });
+            }
+
             const currentMode = (typeof state !== 'undefined' && state) ? state.mode : 'hangar';
             trackGroup.visible = currentMode !== 'hangar';
         }
@@ -2031,7 +2230,7 @@
         const initialCircuitIdx = loadSelectedCircuitIdx();
         const initialOpts = loadRaceOptions();
         const state = {
-            mode: 'hangar', // 'hangar' | 'race' | 'paused' | 'finished' | 'wrecked'
+            mode: 'hangar',
             shipIdx: loadSelectedShipIdx(),
             circuitIdx: initialCircuitIdx,
             totalLaps: initialOpts.totalLaps,
@@ -2044,16 +2243,15 @@
             draggingHangar: false,
             dragLastX: 0,
             dragLastY: 0,
-            // Race variables
-            progress: 0, // continuous lap progress (0 -> TOTAL_LAPS)
+            progress: 0,
             lap: 1,
             lapTime: 0,
             totalTime: 0,
             score: 0,
             speed: 0,
-            lateral: 0, // -1 to 1 normalized track width
-            lateralOffset: 0, // world-unit lateral strafe offset across track
-            lateralVel: 0, // lateral strafe velocity (units/sec)
+            lateral: 0,
+            lateralOffset: 0,
+            lateralVel: 0,
             roll: 0,
             yawOffset: 0,
             pitch: 0,
@@ -2084,7 +2282,7 @@
             try { localStorage.setItem(SHIP_STORAGE_KEY, String(state.shipIdx)); } catch {}
 
             const ship = SHIPS[state.shipIdx];
-            document.getElementById('dossierCode').textContent = `${ship.code} / 10`;
+            document.getElementById('dossierCode').textContent = `${ship.code} / ${SHIPS.length}`;
             document.getElementById('dossierDot').style.background = ship.accent;
             document.getElementById('dossierName').textContent = ship.name;
             document.getElementById('dossierTeam').textContent = ship.team;
@@ -2317,7 +2515,6 @@
             if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
             if (state.wallScrapeCd > 0) state.wallScrapeCd = Math.max(0, state.wallScrapeCd - dt);
 
-            // Lateral strafe physics across the spline track
             const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
             const agility = 1.65 + (ship.stats.handling / 100) * 1.45;
             const maxStrafeSpeed = 18.5 * agility;
@@ -2330,7 +2527,6 @@
             state.lateralOffset += state.lateralVel * dt;
             const maxOffset = TRACK_HALF_WIDTH - 2.35;
 
-            // Clamp within track rails with wall bounce/scrape damping
             if (state.lateralOffset > maxOffset) {
                 state.lateralOffset = maxOffset;
                 if (state.lateralVel > 0) state.lateralVel = -state.lateralVel * 0.25;
@@ -2353,12 +2549,10 @@
 
             state.lateral = state.lateralOffset / TRACK_HALF_WIDTH;
 
-            // Keep ship nose aligned forward along spline; apply gentle banking roll only (no spin)
             const normVel = Math.max(-1, Math.min(1, state.lateralVel / Math.max(1, maxStrafeSpeed)));
             state.roll += (-normVel * 0.34 - state.roll) * Math.min(1, dt * 12);
             state.yawOffset = 0;
 
-            // Boost & Speed
             const topSpeed = 95 + (ship.stats.speed / 100) * 65;
             const wantsBoost = input.boost && state.nitro > 4;
             if (wantsBoost && !state.boosting) AudioEngine.playBoost();
@@ -2374,10 +2568,8 @@
                 state.speed += (topSpeed * 0.88 - state.speed) * Math.min(1, dt * 3);
             }
 
-            // Advance spline progress
             state.progress += (state.speed * dt) / 1480;
 
-            // Lap checks
             const newLap = Math.floor(state.progress) + 1;
             if (newLap > state.lap) {
                 const doneTime = state.lapTime;
@@ -2397,7 +2589,6 @@
                 showToast(`LAP ${state.lap} / ${state.totalLaps}`);
             }
 
-            // Entities positioning & collision
             for (const e of state.entities) {
                 if (!e.active) continue;
                 const modT = e.t % 1;
@@ -2437,7 +2628,6 @@
                 }
             }
 
-            // Update player 3D transform & chase camera via Frenet frame
             if (webglReady) {
                 const modT = state.progress % 1;
                 const shipPos = trackCurve.getPointAt(modT);
@@ -2491,6 +2681,13 @@
                 camera.position.lerp(camTargetPos, Math.min(1, dt * 12));
                 camera.up.copy(normal);
                 camera.lookAt(lookAheadPt.clone().addScaledVector(normal, 1.4));
+
+                if (trackGroup?.userData?.floatingSigns) {
+                    const time = state.totalTime;
+                    trackGroup.userData.floatingSigns.forEach((s) => {
+                        s.position.y = s.userData.baseY + Math.sin(time * 1.8 + s.userData.phase) * 1.6;
+                    });
+                }
             }
 
             AudioEngine.updateEngine(state.speed / 170, state.boosting, true);
@@ -2578,7 +2775,6 @@
             appShell.classList.toggle('is-cinema', isFs || state.cinemaHud);
         });
 
-        // Hangar drag orbit
         canvas.addEventListener('pointerdown', (e) => {
             if (state.mode !== 'hangar') return;
             state.draggingHangar = true;
@@ -2598,7 +2794,6 @@
 
         window.addEventListener('pointerup', () => { state.draggingHangar = false; });
 
-        // Keyboard
         window.addEventListener('keydown', (e) => {
             const k = e.key.toLowerCase();
             if (state.mode === 'hangar') {
