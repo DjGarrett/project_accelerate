@@ -452,7 +452,7 @@
 
         .ship-dock {
             display: grid;
-            grid-template-columns: repeat(18, minmax(0, 1fr));
+            grid-template-columns: repeat(19, minmax(0, 1fr));
             gap: 4px;
             background: var(--bg-glass-strong);
             border: 1px solid var(--border-subtle);
@@ -463,7 +463,7 @@
         }
 
         @media (max-width: 1280px) {
-            .ship-dock { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+            .ship-dock { grid-template-columns: repeat(10, minmax(0, 1fr)); }
         }
 
         @media (max-width: 920px) {
@@ -637,7 +637,7 @@
             <header class="hangar-top">
                 <div class="hangar-brand">
                     <h1>Project | <span>αccelerate</span></h1>
-                    <p>Arrastra para orbitar · 18 naves 3D · 17 circuitos · αccelerate Radio</p>
+                    <p>Arrastra para orbitar · 19 naves 3D · 18 circuitos · αccelerate Radio</p>
                 </div>
                 <div class="hud-group">
                     <div class="radio-widget" id="hangarRadioWidget" aria-label="Radio del juego">
@@ -670,7 +670,7 @@
             <div class="hangar-body">
                 <aside class="ship-dossier">
                     <div class="dossier-header">
-                        <span class="ship-code" id="dossierCode">01 / 18</span>
+                        <span class="ship-code" id="dossierCode">01 / 19</span>
                         <span class="ship-accent-dot" id="dossierDot"></span>
                     </div>
                     <h2 class="ship-name" id="dossierName">Valkyrie Interceptor</h2>
@@ -684,7 +684,7 @@
                     <p class="ship-role" id="dossierRole">Swept delta wings, twin rear pods, razor-sharp apex stability.</p>
 
                     <div class="circuit-row">
-                        <label class="hud-label" for="circuitSelect">Circuit (17 Unique Tracks)</label>
+                        <label class="hud-label" for="circuitSelect">Circuit (18 Unique Tracks)</label>
                         <select class="circuit-select" id="circuitSelect" aria-label="Select 3D circuit"></select>
                     </div>
 
@@ -729,7 +729,7 @@
                 </aside>
             </div>
 
-            <div class="ship-dock" id="shipDock" role="tablist" aria-label="18 playable ships"></div>
+            <div class="ship-dock" id="shipDock" role="tablist" aria-label="19 playable ships"></div>
         </section>
 
         <div class="race-hud hidden" id="raceHud">
@@ -1022,6 +1022,21 @@
                     [225,56,470],[-100,104,535],[-385,30,425],[-575,-64,195],
                     [-500,48,-130],[-265,70,-315]
                 ]
+            },
+            {
+                id: 'astral-cartography-zenith',
+                name: '18 · Astral Cartography Zenith (XL)',
+                fogColor: 0xe6ecf8,
+                roadColor: 0xf4f7fd,
+                railColor: 0x7c3aed,
+                archColor: 0x0ea5e9,
+                fogDensity: 0.00052,
+                speedMult: 1.34,
+                points: [
+                    [0,0,0],[320,85,-290],[680,150,-160],[920,40,140],[780,-75,510],
+                    [440,115,790],[20,175,920],[-430,55,810],[-810,-65,490],
+                    [-960,110,80],[-790,165,-340],[-410,75,-490]
+                ]
             }
         ];
 
@@ -1069,7 +1084,8 @@
             { id: 'lynx', code: '15', name: 'Lynx GT-Apex', team: 'Felis Motorsport', logo: 'lynx', role: 'Hiper-interceptor azul zafiro con alas diedras invertidas, góndolas en ángulo y aletas vectoriales.', accent: '#1d9bf0', hullColor: 0x081a38, trimColor: 0x1d9bf0, cockpitColor: 0x7ce8ff, stats: { speed: 98, handling: 96, boost: 91 }, thrusterOffsets: [[-1.85, 0.22, -2.75], [1.85, 0.22, -2.75], [0, -0.05, -3.15]] },
             { id: 'thalassa', code: '16', name: 'Thalassa Manta', team: 'Abyssal Foundry', logo: 'manta', role: 'Interceptor pelágico con cuernos cefálicos, alas arqueadas en doble plano y anillos de vórtice.', accent: '#38bdf8', hullColor: 0x061529, trimColor: 0x38bdf8, cockpitColor: 0xbae6fd, stats: { speed: 99, handling: 97, boost: 95 }, thrusterOffsets: [[-1.5, 0.0, -2.4], [1.5, 0.0, -2.4], [0, 0.35, -2.7]] },
             { id: 'borealis', code: '17', name: 'Borealis X', team: 'CryoWorks', logo: 'borealis', role: 'Fuselaje de aguja con alas en flecha invertida, aro giroscópico trasero y aletas gemelas.', accent: '#22d3ee', hullColor: 0x081d2b, trimColor: 0x22d3ee, cockpitColor: 0xe0f2fe, stats: { speed: 99, handling: 98, boost: 94 }, thrusterOffsets: [[-1.25, 0.1, -2.65], [1.25, 0.1, -2.65]] },
-            { id: 'solis', code: '18', name: 'Solis Monolith', team: 'Aurelia Heavy', logo: 'monolith', role: 'Cuña facetada de alta inercia con góndolas suspendidas, cuchillas dorsales y empuje cuádruple.', accent: '#f59e0b', hullColor: 0x1c140a, trimColor: 0xf59e0b, cockpitColor: 0xfef3c7, stats: { speed: 98, handling: 93, boost: 99 }, thrusterOffsets: [[-1.65, 0.25, -2.4], [1.65, 0.25, -2.4], [-0.75, -0.2, -2.6], [0.75, -0.2, -2.6]] }
+            { id: 'solis', code: '18', name: 'Solis Monolith', team: 'Aurelia Heavy', logo: 'monolith', role: 'Cuña facetada de alta inercia con góndolas suspendidas, cuchillas dorsales y empuje cuádruple.', accent: '#f59e0b', hullColor: 0x1c140a, trimColor: 0xf59e0b, cockpitColor: 0xfef3c7, stats: { speed: 98, handling: 93, boost: 99 }, thrusterOffsets: [[-1.65, 0.25, -2.4], [1.65, 0.25, -2.4], [-0.75, -0.2, -2.6], [0.75, -0.2, -2.6]] },
+            { id: 'vespera', code: '19', name: 'Vespera GT-R', team: 'Casa Vespera', logo: 'vespera', role: 'Hiper-catamarán de morro partido, cápsulas magnéticas suspendidas, aletas en X y difusor orbital.', accent: '#f9a8d4', hullColor: 0xfbcfe8, trimColor: 0xf8fafc, cockpitColor: 0x090d16, stats: { speed: 99, handling: 99, boost: 97 }, thrusterOffsets: [[-1.85, 0.12, -2.55], [1.85, 0.12, -2.55], [0, -0.05, -2.85]] }
         ];
 
         function renderTeamLogo(ship) {
@@ -1092,7 +1108,8 @@
                 lynx: `<path d="M3 14L11 11L21 14M5 17L11 14L19 17M12 4L15 12L12 20L9 12L12 4Z" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>`,
                 manta: `<path d="M2 12C6 7 10 6 12 9C14 6 18 7 22 12C17 15 14 15 12 21C10 15 7 15 2 12Z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.2" fill="#ffffff"/>`,
                 borealis: `<path d="M12 2L16 12L12 22L8 12L12 2Z" fill="none" stroke="${c}" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffffff" stroke-width="1.4"/>`,
-                monolith: `<polygon points="12,2 20,8 17,22 7,22 4,8" fill="none" stroke="${c}" stroke-width="2"/><path d="M12 6V18" stroke="#ffffff" stroke-width="2"/>`
+                monolith: `<polygon points="12,2 20,8 17,22 7,22 4,8" fill="none" stroke="${c}" stroke-width="2"/><path d="M12 6V18" stroke="#ffffff" stroke-width="2"/>`,
+                vespera: `<path d="M5 4L12 11L19 4M5 20L12 13L19 20M12 3V21" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`
             };
             return `<svg viewBox="0 0 24 24" aria-hidden="true">${glyphs[ship.logo] || glyphs.wing}</svg>`;
         }
@@ -1221,23 +1238,24 @@
         function buildShipMesh(shipDef) {
             const root = new THREE.Group();
             const isLeviathan = shipDef.id === 'leviathan';
+            const isVespera = shipDef.id === 'vespera';
             const hullMat = new THREE.MeshStandardMaterial({
                 color: shipDef.hullColor,
-                metalness: isLeviathan ? 0.35 : 0.78,
-                roughness: isLeviathan ? 0.22 : 0.28
+                metalness: isLeviathan ? 0.42 : (isVespera ? 0.28 : 0.78),
+                roughness: isLeviathan ? 0.18 : (isVespera ? 0.34 : 0.28)
             });
             const trimMat = new THREE.MeshStandardMaterial({
                 color: shipDef.trimColor,
-                emissive: shipDef.trimColor,
-                emissiveIntensity: isLeviathan ? 0.25 : 0.45,
-                metalness: 0.65,
-                roughness: 0.2
+                emissive: isVespera ? 0xffffff : shipDef.trimColor,
+                emissiveIntensity: isLeviathan ? 0.35 : (isVespera ? 0.22 : 0.55),
+                metalness: isVespera ? 0.35 : 0.72,
+                roughness: isVespera ? 0.22 : 0.18
             });
             const canopyMat = new THREE.MeshStandardMaterial({
                 color: shipDef.cockpitColor,
-                emissive: shipDef.cockpitColor,
-                emissiveIntensity: isLeviathan ? 0.12 : 0.35,
-                metalness: 0.85,
+                emissive: isVespera ? 0x090d16 : shipDef.cockpitColor,
+                emissiveIntensity: isLeviathan ? 0.12 : (isVespera ? 0.08 : 0.35),
+                metalness: 0.9,
                 roughness: 0.08
             });
             const flameMat = new THREE.MeshBasicMaterial({ color: shipDef.trimColor, transparent: true, opacity: 0.88 });
@@ -1438,6 +1456,28 @@
                     animParts.spinners.push(bladeL, bladeR);
                     break;
                 }
+                case 'vespera': {
+                    const magMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xfbcfe8, emissiveIntensity: 0.24, metalness: 0.35, roughness: 0.32 });
+                    const coreStrutMat = new THREE.MeshStandardMaterial({ color: 0x0b0f19, metalness: 0.78, roughness: 0.28 });
+                    // Hiper-catamarán de morro partido con botalones gemelos inclinados
+                    addPart(new THREE.ConeGeometry(0.44, 6.4, 5), hullMat, [-1.05, -0.04, 0.75], [Math.PI / 2, 0.12, 0]);
+                    addPart(new THREE.ConeGeometry(0.44, 6.4, 5), hullMat, [1.05, -0.04, 0.75], [Math.PI / 2, -0.12, 0]);
+                    // Puente central suspendido y cabina angulada
+                    addPart(new THREE.BoxGeometry(2.6, 0.22, 2.2), coreStrutMat, [0, 0.08, 0.15]);
+                    addPart(new THREE.OctahedronGeometry(0.92, 1), canopyMat, [0, 0.48, 0.35], [0.22, 0, 0], [0.78, 0.56, 1.85]);
+                    // Cápsulas laterales magnéticas flotantes
+                    addPart(new THREE.CylinderGeometry(0.36, 0.48, 3.8, 10), hullMat, [-2.45, 0.18, -0.65], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.CylinderGeometry(0.36, 0.48, 3.8, 10), hullMat, [2.45, 0.18, -0.65], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.BoxGeometry(1.5, 0.09, 0.32), trimMat, [-1.75, 0.14, -0.55]);
+                    addPart(new THREE.BoxGeometry(1.5, 0.09, 0.32), trimMat, [1.75, 0.14, -0.55]);
+                    // Aletas dorsales en X y núcleo de plasma
+                    addPart(new THREE.BoxGeometry(0.14, 1.75, 1.55), coreStrutMat, [-1.15, 0.92, -1.55], [-0.28, 0, 0.55]);
+                    addPart(new THREE.BoxGeometry(0.14, 1.75, 1.55), coreStrutMat, [1.15, 0.92, -1.55], [-0.28, 0, -0.55]);
+                    const gyroRing = addPart(new THREE.TorusGeometry(1.48, 0.11, 10, 36), trimMat, [0, 0.12, -2.45]);
+                    const subRing = addPart(new THREE.TorusGeometry(0.95, 0.07, 8, 24), magMat, [0, 0.12, -2.45], [Math.PI / 2, 0, 0]);
+                    animParts.spinners.push(gyroRing, subRing);
+                    break;
+                }
             }
             shipDef.thrusterOffsets.forEach(([tx, ty, tz]) => {
                 const flame = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.6, 8), flameMat);
@@ -1529,6 +1569,27 @@
             return sprite;
         }
 
+        function createGalaxyBackdropSprite() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            const grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 248);
+            grad.addColorStop(0.0, 'rgba(10, 6, 26, 0.96)');
+            grad.addColorStop(0.32, 'rgba(59, 7, 100, 0.88)');
+            grad.addColorStop(0.62, 'rgba(30, 27, 75, 0.65)');
+            grad.addColorStop(1.0, 'rgba(15, 23, 42, 0.0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: new THREE.CanvasTexture(c),
+                transparent: true,
+                opacity: 0.94,
+                depthWrite: false
+            }));
+            sprite.scale.set(820, 560, 1);
+            return sprite;
+        }
+
         function rebuildTrackRibbon() {
             if (!webglReady || !trackGroup) return;
             const circuitIdx = (typeof state !== 'undefined' && state) ? state.circuitIdx : 0;
@@ -1555,6 +1616,8 @@
             trackGroup.userData.energyArcs = [];
             trackGroup.userData.energyFluctuations = [];
             trackGroup.userData.energySparks = null;
+            trackGroup.userData.chaoticGalaxy = null;
+            trackGroup.userData.constellations = [];
 
             if (scene) {
                 scene.background = new THREE.Color(circuit.fogColor);
@@ -1587,13 +1650,150 @@
             roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
             roadGeo.setIndex(indices);
             roadGeo.computeVertexNormals();
-            trackGroup.add(new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ color: circuit.roadColor, roughness: circuit.id === 'glacial-monolith' ? 0.25 : 0.45, metalness: circuit.id === 'glacial-monolith' ? 0.12 : 0.35, side: THREE.DoubleSide })));
+            trackGroup.add(new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ color: circuit.roadColor, roughness: (circuit.id === 'glacial-monolith' || circuit.id === 'astral-cartography-zenith') ? 0.22 : 0.45, metalness: (circuit.id === 'glacial-monolith' || circuit.id === 'astral-cartography-zenith') ? 0.14 : 0.35, side: THREE.DoubleSide })));
 
             const railMat = new THREE.LineBasicMaterial({ color: circuit.railColor });
             trackGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(railLeft), railMat));
             trackGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(railRight), railMat));
 
-            if (circuit.id === 'neo-tokyo-expressway') {
+            if (circuit.id === 'astral-cartography-zenith') {
+                const lineMat = new THREE.LineBasicMaterial({ color: 0x4c1d95, transparent: true, opacity: 0.78 });
+                const starMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
+                const templateNodes = [
+                    [-38, 18, 0], [-22, 34, 6], [-8, 22, 2], [10, 14, -4],
+                    [26, 26, -8], [40, 38, -4], [36, 18, 6], [16, 6, 8], [-16, -4, 4]
+                ];
+                const templateEdges = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,2],[2,8],[8,0]];
+
+                for (let c = 0; c < 10; c++) {
+                    const t = c / 10;
+                    const pt = trackCurve.getPointAt(t);
+                    const tan = trackCurve.getTangentAt(t).normalize();
+                    const right = new THREE.Vector3().crossVectors(tan, worldUp).normalize();
+                    const side = c % 2 === 0 ? -1 : 1;
+                    const group = new THREE.Group();
+                    group.position.copy(pt).addScaledVector(right, side * (TRACK_HALF_WIDTH + 68)).add(new THREE.Vector3(0, 34 + (c % 3) * 24, 0));
+                    group.lookAt(pt);
+
+                    const pts = templateNodes.map(([x,y,z]) => new THREE.Vector3(x * 1.45, y * 1.45, z * 1.45));
+                    pts.forEach((p) => {
+                        const s = new THREE.Mesh(new THREE.SphereGeometry(2.3, 8, 8), starMat);
+                        s.position.copy(p);
+                        group.add(s);
+                    });
+                    const edgeVerts = [];
+                    templateEdges.forEach(([a, b]) => { edgeVerts.push(pts[a], pts[b]); });
+                    const edgeLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edgeVerts), lineMat);
+                    group.add(edgeLine);
+                    trackGroup.add(group);
+                    trackGroup.userData.constellations.push({ group, phase: c * 0.7 });
+                }
+
+                for (let g = 0; g < 6; g++) {
+                    const t = (g + 0.5) / 6;
+                    const pt = trackCurve.getPointAt(t);
+                    const gGroup = new THREE.Group();
+                    gGroup.position.copy(pt).add(new THREE.Vector3((g % 2 === 0 ? 1 : -1) * 145, 95 + (g % 3) * 45, (g - 2.5) * 65));
+                    const miniBackdrop = createGalaxyBackdropSprite();
+                    miniBackdrop.scale.set(160, 110, 1);
+                    gGroup.add(miniBackdrop);
+                    for (let arm = 0; arm < 2; arm++) {
+                        const armPts = [];
+                        for (let k = 0; k <= 28; k++) {
+                            const frac = k / 28;
+                            const ang = frac * Math.PI * 2.2 + arm * Math.PI;
+                            const r = 8 + frac * 54;
+                            armPts.push(new THREE.Vector3(Math.cos(ang) * r, Math.sin(frac * Math.PI) * 5, Math.sin(ang) * r * 0.62));
+                        }
+                        const armMesh = new THREE.Mesh(
+                            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(armPts), 28, 1.5, 6, false),
+                            new THREE.MeshBasicMaterial({ color: arm === 0 ? 0x9333ea : 0x0284c7, transparent: true, opacity: 0.85 })
+                        );
+                        gGroup.add(armMesh);
+                    }
+                    gGroup.rotation.set(0.55, g * 0.8, 0.35);
+                    trackGroup.add(gGroup);
+                    trackGroup.userData.gyroRings.push({ mesh: gGroup, speed: (g % 2 === 0 ? 1 : -1) * 0.25 });
+                }
+
+                const chaosCenter = new THREE.Vector3(0, 155, 220);
+                const chaosGroup = new THREE.Group();
+                chaosGroup.position.copy(chaosCenter);
+                chaosGroup.rotation.set(0.45, -0.25, 0.24);
+
+                const chaosBackdrop = createGalaxyBackdropSprite();
+                chaosBackdrop.scale.set(920, 620, 1);
+                chaosGroup.add(chaosBackdrop);
+
+                const chaosVoidCore = new THREE.Mesh(
+                    new THREE.SphereGeometry(48, 24, 18),
+                    new THREE.MeshBasicMaterial({ color: 0x090517 })
+                );
+                chaosVoidCore.scale.set(1.5, 0.55, 1.0);
+                const chaosCoreRing = new THREE.Mesh(
+                    new THREE.TorusGeometry(62, 7.5, 12, 56),
+                    new THREE.MeshBasicMaterial({ color: 0xd946ef, transparent: true, opacity: 0.92 })
+                );
+                chaosCoreRing.rotation.x = Math.PI * 0.5;
+                chaosGroup.add(chaosVoidCore, chaosCoreRing);
+
+                const armColors = [0xc026d3, 0x6d28d9, 0x0284c7, 0xdb2777];
+                for (let arm = 0; arm < 4; arm++) {
+                    const pts = [];
+                    for (let s = 0; s <= 56; s++) {
+                        const f = s / 56;
+                        const twist = Math.pow(f, 0.85) * Math.PI * 3.1 + arm * (Math.PI * 0.5);
+                        const rad = 32 + f * 265;
+                        const jitterY = Math.sin(f * Math.PI * 6 + arm) * (12 + f * 38);
+                        pts.push(new THREE.Vector3(Math.cos(twist) * rad, jitterY, Math.sin(twist) * rad * 0.68));
+                    }
+                    const armCurve = new THREE.CatmullRomCurve3(pts);
+                    const armTube = new THREE.Mesh(
+                        new THREE.TubeGeometry(armCurve, 72, 5.2 - arm * 0.6, 6, false),
+                        new THREE.MeshBasicMaterial({
+                            color: armColors[arm % armColors.length],
+                            transparent: true,
+                            opacity: 0.88
+                        })
+                    );
+                    chaosGroup.add(armTube);
+                }
+
+                const chaosVerts = [];
+                for (let p = 0; p < 2400; p++) {
+                    const arm = p % 4;
+                    const f = Math.random();
+                    const ang = Math.pow(f, 0.85) * Math.PI * 3.1 + arm * (Math.PI * 0.5) + (Math.random() - 0.5) * 0.42;
+                    const rad = 26 + f * 310 + (Math.random() - 0.5) * 24;
+                    chaosVerts.push(
+                        Math.cos(ang) * rad,
+                        (Math.random() - 0.5) * (22 + f * 68),
+                        Math.sin(ang) * rad * 0.68
+                    );
+                }
+                const chaosPtsGeo = new THREE.BufferGeometry();
+                chaosPtsGeo.setAttribute('position', new THREE.Float32BufferAttribute(chaosVerts, 3));
+                const chaosPts = new THREE.Points(chaosPtsGeo, new THREE.PointsMaterial({
+                    color: 0x3b0764,
+                    size: 4.6,
+                    transparent: true,
+                    opacity: 0.92
+                }));
+                chaosGroup.add(chaosPts);
+                trackGroup.add(chaosGroup);
+                trackGroup.userData.chaoticGalaxy = chaosGroup;
+
+                const arcMat = new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.52 });
+                for (let i = 0; i < 12; i++) {
+                    const t = i / 12;
+                    const pt = trackCurve.getPointAt(t);
+                    const tan = trackCurve.getTangentAt(t).normalize();
+                    const arc = new THREE.Mesh(new THREE.TorusGeometry(TRACK_HALF_WIDTH * 1.32, 0.55, 6, 32, Math.PI * 1.3), arcMat);
+                    arc.position.copy(pt); arc.lookAt(pt.clone().add(tan));
+                    trackGroup.add(arc);
+                    trackGroup.userData.energyArcs.push({ mesh: arc, phase: i * 0.7, freq: 2.0, spin: (i % 2 === 0 ? 1 : -1) * 0.55 });
+                }
+            } else if (circuit.id === 'neo-tokyo-expressway') {
                 const towerMat = new THREE.MeshStandardMaterial({ color: 0x162238, metalness: 0.7, roughness: 0.3 });
                 const neonTrim = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
                 const words = ['加速', 'αccelerate', '東京', '超高速', 'ブースト', 'αccelerate', 'ネオン', '勝利', 'ドリフト', '無限'];
@@ -1940,7 +2140,6 @@
                 trackGroup.userData.shards = shards;
             } else if (circuit.id === 'verdant-dyson-canopy') {
                 const center = new THREE.Vector3(0, 88, 220);
-
                 const streamConfigs = [
                     { radius: 98, twist: 4, yAmp: 75, color: 0x2dd4bf, opacity: 0.18, speed: 0.12 },
                     { radius: 158, twist: -5, yAmp: 105, color: 0x10b981, opacity: 0.14, speed: -0.09 },
@@ -2053,20 +2252,13 @@
                 trackGroup.add(shards);
                 trackGroup.userData.shards = shards;
             } else if (circuit.id === 'rose-quasar-rift') {
-                // Quasar en varios tonos de rosa en un extremo del circuito mediano-amplio
                 const quasarPos = new THREE.Vector3(675, 118, -325);
                 const quasarGroup = new THREE.Group();
                 quasarGroup.position.copy(quasarPos);
                 quasarGroup.rotation.set(0.38, -0.25, -0.46);
 
-                const coreMesh = new THREE.Mesh(
-                    new THREE.SphereGeometry(48, 32, 24),
-                    new THREE.MeshBasicMaterial({ color: 0xfff0f8 })
-                );
-                const innerHalo = new THREE.Mesh(
-                    new THREE.SphereGeometry(72, 24, 18),
-                    new THREE.MeshBasicMaterial({ color: 0xff6ec7, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false })
-                );
+                const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(48, 32, 24), new THREE.MeshBasicMaterial({ color: 0xfff0f8 }));
+                const innerHalo = new THREE.Mesh(new THREE.SphereGeometry(72, 24, 18), new THREE.MeshBasicMaterial({ color: 0xff6ec7, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false }));
                 quasarGroup.add(coreMesh, innerHalo);
 
                 const pinkPalette = [0xffb3e6, 0xff6ec7, 0xf472b6, 0xdb2777, 0x9d174d];
@@ -2074,13 +2266,7 @@
                 [102, 144, 192, 246, 306].forEach((rad, idx) => {
                     const ring = new THREE.Mesh(
                         new THREE.TorusGeometry(rad, 5.8 - idx * 0.8, 10, 96),
-                        new THREE.MeshBasicMaterial({
-                            color: pinkPalette[idx % pinkPalette.length],
-                            transparent: true,
-                            opacity: 0.68 - idx * 0.1,
-                            blending: THREE.AdditiveBlending,
-                            depthWrite: false
-                        })
+                        new THREE.MeshBasicMaterial({ color: pinkPalette[idx % pinkPalette.length], transparent: true, opacity: 0.68 - idx * 0.1, blending: THREE.AdditiveBlending, depthWrite: false })
                     );
                     ring.rotation.x = Math.PI * 0.5 + (idx - 2) * 0.035;
                     diskGroup.add(ring);
@@ -2091,209 +2277,49 @@
                 [-1, 1].forEach((dir) => {
                     const beam = new THREE.Mesh(
                         new THREE.ConeGeometry(42, 820, 24, 1, true),
-                        new THREE.MeshBasicMaterial({
-                            color: dir > 0 ? 0xf9a8d4 : 0xec4899,
-                            transparent: true,
-                            opacity: 0.24,
-                            side: THREE.DoubleSide,
-                            blending: THREE.AdditiveBlending,
-                            depthWrite: false
-                        })
+                        new THREE.MeshBasicMaterial({ color: dir > 0 ? 0xf9a8d4 : 0xec4899, transparent: true, opacity: 0.24, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
                     );
-                    beam.position.y = dir * 425;
-                    beam.rotation.x = dir > 0 ? Math.PI : 0;
+                    beam.position.y = dir * 425; beam.rotation.x = dir > 0 ? Math.PI : 0;
                     jetGroup.add(beam);
-
-                    for (let f = 0; f < 6; f++) {
-                        const angle = (f / 6) * Math.PI * 2;
-                        const filamentPts = [
-                            new THREE.Vector3(0, dir * 28, 0),
-                            new THREE.Vector3(Math.cos(angle) * 22, dir * 320, Math.sin(angle) * 22),
-                            new THREE.Vector3(Math.cos(angle + 0.35) * 56, dir * 790, Math.sin(angle + 0.35) * 56)
-                        ];
-                        const filCurve = new THREE.CatmullRomCurve3(filamentPts);
-                        const fil = new THREE.Mesh(
-                            new THREE.TubeGeometry(filCurve, 20, 1.5, 6, false),
-                            new THREE.MeshBasicMaterial({
-                                color: f % 2 === 0 ? 0xfce7f3 : 0xff6ec7,
-                                transparent: true,
-                                opacity: 0.65,
-                                blending: THREE.AdditiveBlending,
-                                depthWrite: false
-                            })
-                        );
-                        jetGroup.add(fil);
-                    }
                 });
                 quasarGroup.add(jetGroup);
-
-                const qLight = new THREE.PointLight(0xff6ec7, 5.8, 1500);
-                quasarGroup.add(qLight);
                 trackGroup.add(quasarGroup);
                 trackGroup.userData.quasarGroup = { quasarGroup, diskGroup, jetGroup };
 
-                const roseClouds = [
-                    'rgba(255, 110, 199, 0.45)',
-                    'rgba(244, 114, 182, 0.42)',
-                    'rgba(219, 39, 119, 0.34)'
-                ];
-                for (let n = 0; n < 12; n++) {
-                    const ang = (n / 12) * Math.PI * 2;
-                    const cloud = createNebulaCloudSprite(roseClouds[n % roseClouds.length], 'rgba(131, 24, 67, 0.14)');
-                    cloud.position.set(
-                        quasarPos.x + Math.cos(ang) * 320,
-                        quasarPos.y + Math.sin(n * 1.7) * 140,
-                        quasarPos.z + Math.sin(ang) * 320
-                    );
-                    cloud.scale.set(480, 270, 1);
-                    trackGroup.add(cloud);
-                    trackGroup.userData.nebulaClouds.push({ mesh: cloud, baseRot: ang, speed: (n % 2 === 0 ? 1 : -1) * 0.025 });
-                }
-
-                // Planeta desmoronándose en el extremo opuesto del circuito
                 const planetPos = new THREE.Vector3(-675, 68, 335);
                 const crumblingGroup = new THREE.Group();
                 crumblingGroup.position.copy(planetPos);
-
-                const planetCore = new THREE.Mesh(
-                    new THREE.IcosahedronGeometry(88, 1),
-                    new THREE.MeshStandardMaterial({
-                        color: 0x3b1d2e,
-                        emissive: 0x9d174d,
-                        emissiveIntensity: 0.42,
-                        roughness: 0.75,
-                        metalness: 0.2,
-                        flatShading: true
-                    })
-                );
-                const fractureWire = new THREE.Mesh(
-                    new THREE.IcosahedronGeometry(92, 1),
-                    new THREE.MeshBasicMaterial({
-                        color: 0xf472b6,
-                        wireframe: true,
-                        transparent: true,
-                        opacity: 0.48
-                    })
-                );
+                const planetCore = new THREE.Mesh(new THREE.IcosahedronGeometry(88, 1), new THREE.MeshStandardMaterial({ color: 0x3b1d2e, emissive: 0x9d174d, emissiveIntensity: 0.42, roughness: 0.75, metalness: 0.2, flatShading: true }));
+                const fractureWire = new THREE.Mesh(new THREE.IcosahedronGeometry(92, 1), new THREE.MeshBasicMaterial({ color: 0xf472b6, wireframe: true, transparent: true, opacity: 0.48 }));
                 crumblingGroup.add(planetCore, fractureWire);
-
                 const debrisList = [];
-                const rockMat = new THREE.MeshStandardMaterial({
-                    color: 0x4a2538,
-                    emissive: 0x701a75,
-                    emissiveIntensity: 0.25,
-                    roughness: 0.8,
-                    flatShading: true
-                });
+                const rockMat = new THREE.MeshStandardMaterial({ color: 0x4a2538, emissive: 0x701a75, emissiveIntensity: 0.25, roughness: 0.8, flatShading: true });
                 for (let d = 0; d < 46; d++) {
-                    const size = 4.5 + (d % 5) * 3.4;
-                    const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), rockMat);
+                    const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(4.5 + (d % 5) * 3.4, 0), rockMat);
                     const phi = Math.acos(1 - 2 * ((d + 0.5) / 46));
                     const theta = Math.PI * (1 + Math.sqrt(5)) * d;
                     const baseRad = 104 + (d % 4) * 28;
-                    const dirVec = new THREE.Vector3(
-                        Math.sin(phi) * Math.cos(theta),
-                        Math.cos(phi),
-                        Math.sin(phi) * Math.sin(theta)
-                    ).normalize();
+                    const dirVec = new THREE.Vector3(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta)).normalize();
                     chunk.position.copy(dirVec).multiplyScalar(baseRad);
-                    chunk.rotation.set(d * 0.7, d * 1.1, d * 0.4);
                     crumblingGroup.add(chunk);
-                    debrisList.push({
-                        mesh: chunk,
-                        dirVec,
-                        baseRad,
-                        driftAmp: 12 + (d % 4) * 10,
-                        speed: 0.7 + (d % 5) * 0.22,
-                        phase: d * 0.8
-                    });
+                    debrisList.push({ mesh: chunk, dirVec, baseRad, driftAmp: 12 + (d % 4) * 10, speed: 0.7 + (d % 5) * 0.22, phase: d * 0.8 });
                 }
                 trackGroup.add(crumblingGroup);
                 trackGroup.userData.crumblingPlanet = { crumblingGroup, planetCore, fractureWire, debrisList };
 
-                // Fluctuaciones de energía alrededor del circuito
                 const arcColors = [0xff6ec7, 0xf472b6, 0xfbcfe8, 0xe879f9];
                 for (let i = 0; i < 18; i++) {
                     const t = i / 18;
                     const pt = trackCurve.getPointAt(t);
                     const tan = trackCurve.getTangentAt(t).normalize();
-                    const arcMat = new THREE.MeshBasicMaterial({
-                        color: arcColors[i % arcColors.length],
-                        transparent: true,
-                        opacity: 0.62,
-                        blending: THREE.AdditiveBlending,
-                        depthWrite: false
-                    });
                     const arc = new THREE.Mesh(
                         new THREE.TorusGeometry(TRACK_HALF_WIDTH * 1.38, 0.55, 6, 36, Math.PI * 1.45),
-                        arcMat
+                        new THREE.MeshBasicMaterial({ color: arcColors[i % arcColors.length], transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false })
                     );
-                    arc.position.copy(pt);
-                    arc.lookAt(pt.clone().add(tan));
-                    arc.rotation.z += i * 0.45;
+                    arc.position.copy(pt); arc.lookAt(pt.clone().add(tan)); arc.rotation.z += i * 0.45;
                     trackGroup.add(arc);
-                    trackGroup.userData.energyArcs.push({
-                        mesh: arc,
-                        phase: i * 0.65,
-                        freq: 2.2 + (i % 4) * 0.75,
-                        spin: (i % 2 === 0 ? 1 : -1) * 0.85
-                    });
+                    trackGroup.userData.energyArcs.push({ mesh: arc, phase: i * 0.65, freq: 2.2 + (i % 4) * 0.75, spin: (i % 2 === 0 ? 1 : -1) * 0.85 });
                 }
-
-                // Filamentos de fluctuación envolviendo el perímetro del trazado
-                const fluctConfigs = [
-                    { radius: 22, twist: 5, color: 0xff6ec7, opacity: 0.22, speed: 0.45 },
-                    { radius: 30, twist: -7, color: 0xf9a8d4, opacity: 0.16, speed: -0.35 }
-                ];
-                fluctConfigs.forEach((cfg, fIdx) => {
-                    const pts = [];
-                    const samples = 112;
-                    for (let i = 0; i <= samples; i++) {
-                        const t = i / samples;
-                        const base = trackCurve.getPointAt(t % 1);
-                        const tan = trackCurve.getTangentAt(t % 1).normalize();
-                        const right = new THREE.Vector3().crossVectors(tan, worldUp).normalize();
-                        const normal = new THREE.Vector3().crossVectors(right, tan).normalize();
-                        const ang = t * Math.PI * 2 * cfg.twist + fIdx * 1.6;
-                        pts.push(
-                            base.clone()
-                                .addScaledVector(right, Math.cos(ang) * cfg.radius)
-                                .addScaledVector(normal, Math.sin(ang) * cfg.radius)
-                        );
-                    }
-                    const fluctCurve = new THREE.CatmullRomCurve3(pts, true);
-                    const fluctMesh = new THREE.Mesh(
-                        new THREE.TubeGeometry(fluctCurve, 140, 1.35, 6, true),
-                        new THREE.MeshBasicMaterial({
-                            color: cfg.color,
-                            transparent: true,
-                            opacity: cfg.opacity,
-                            blending: THREE.AdditiveBlending,
-                            depthWrite: false,
-                            wireframe: fIdx === 1
-                        })
-                    );
-                    trackGroup.add(fluctMesh);
-                    trackGroup.userData.energyFluctuations.push({ mesh: fluctMesh, speed: cfg.speed, phase: fIdx * 1.4 });
-                });
-
-                const sparkVerts = [];
-                for (let s = 0; s < 1200; s++) {
-                    const pt = trackCurve.getPointAt(Math.random());
-                    sparkVerts.push(pt.x + (Math.random() - 0.5) * 290, pt.y + (Math.random() - 0.3) * 165, pt.z + (Math.random() - 0.5) * 290);
-                }
-                const sparkGeo = new THREE.BufferGeometry();
-                sparkGeo.setAttribute('position', new THREE.Float32BufferAttribute(sparkVerts, 3));
-                const energySparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
-                    color: 0xfbcfe8,
-                    size: 3.4,
-                    transparent: true,
-                    opacity: 0.84,
-                    blending: THREE.AdditiveBlending,
-                    depthWrite: false
-                }));
-                trackGroup.add(energySparks);
-                trackGroup.userData.energySparks = energySparks;
             } else {
                 const archMat = new THREE.MeshBasicMaterial({ color: circuit.archColor, wireframe: true });
                 for (let c = 0; c < 8; c++) {
@@ -2429,7 +2455,7 @@
             state.rivals = [0, 1, 2].map((rIdx) => {
                 const mesh = buildShipMesh(SHIPS[(state.shipIdx + rIdx + 2) % SHIPS.length]);
                 rivalsGroup.add(mesh);
-                return { progress: 0.015 * (rIdx + 1), lane: [-0.58, 0, 0.58][rIdx], speedFactor: 0.88 + rIdx * 0.035, mesh };
+                return { progress: 0.015 * (rIdx + 1), lane: [-0.58, 0, 0.58][rIdx], speedFactor: 0.94 + rIdx * 0.032, mesh };
             });
         }
 
@@ -2564,8 +2590,10 @@
                 flames?.forEach(f => { f.scale.y = state.boosting ? 1.9 + Math.random() * 0.5 : 0.9 + Math.random() * 0.25; });
                 spinners?.forEach((sp, i) => { sp.rotation.z += dt * (i % 2 === 0 ? 3.2 : -2.6); });
 
-                for (const r of state.rivals) {
-                    r.progress += (state.speed * 1.35 * r.speedFactor * dt) / curveLen;
+                for (let rIdx = 0; rIdx < state.rivals.length; rIdx++) {
+                    const r = state.rivals[rIdx];
+                    const paceMod = 0.985 + Math.sin(state.totalTime * 0.45 + rIdx * 2.1) * 0.032;
+                    r.progress += (state.speed * 1.35 * r.speedFactor * paceMod * dt) / curveLen;
                     const rMod = r.progress % 1, rPt = trackCurve.getPointAt(rMod), rTan = trackCurve.getTangentAt(rMod).normalize();
                     const rRight = new THREE.Vector3().crossVectors(rTan, worldUp).normalize(), rNormal = new THREE.Vector3().crossVectors(rRight, rTan).normalize();
                     r.mesh.position.copy(rPt).addScaledVector(rRight, r.lane * TRACK_HALF_WIDTH).addScaledVector(rNormal, 3.2);
@@ -2614,6 +2642,15 @@
                         d.mesh.rotation.y += dt * 0.35;
                     });
                 }
+                if (trackGroup?.userData?.chaoticGalaxy) {
+                    const cg = trackGroup.userData.chaoticGalaxy;
+                    cg.rotation.y += dt * 0.32;
+                    const p = 1 + Math.sin(state.totalTime * 2.6) * 0.06;
+                    cg.scale.set(p, p, p);
+                }
+                trackGroup?.userData?.constellations?.forEach((cn) => {
+                    cn.group.position.y += Math.sin(state.totalTime * 1.2 + cn.phase) * 0.04;
+                });
                 trackGroup?.userData?.energyArcs?.forEach((ea) => {
                     const wave = Math.sin(state.totalTime * ea.freq + ea.phase);
                     const scale = 0.96 + wave * 0.09;
@@ -2621,15 +2658,6 @@
                     ea.mesh.rotation.z += dt * ea.spin * (0.65 + Math.abs(wave));
                     ea.mesh.material.opacity = 0.32 + Math.abs(wave) * 0.45;
                 });
-                trackGroup?.userData?.energyFluctuations?.forEach((ef) => {
-                    ef.mesh.rotation.y += dt * ef.speed;
-                    const s = 1 + Math.sin(state.totalTime * 3.1 + ef.phase) * 0.05;
-                    ef.mesh.scale.set(s, 1, s);
-                });
-                if (trackGroup?.userData?.energySparks) {
-                    trackGroup.userData.energySparks.rotation.y += dt * 0.18;
-                    trackGroup.userData.energySparks.material.opacity = 0.55 + Math.sin(state.totalTime * 6.5) * 0.25;
-                }
             }
 
             AudioEngine.updateEngine(state.speed / (170 * speedMult), state.boosting, true);
@@ -2787,3 +2815,4 @@
     </script>
 </body>
 </html>
+```[cite: 4]
