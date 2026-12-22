@@ -595,7 +595,7 @@
         .modal-overlay.hidden { display: none; }
         .modal-card {
             width: 100%;
-            max-width: 440px;
+            max-width: 540px;
             background: #0b0b0f;
             border: 1px solid rgba(255, 110, 199, 0.45);
             border-radius: 20px;
@@ -608,6 +608,108 @@
 
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .stat-box { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px; background: rgba(255, 255, 255, 0.02); }
+
+        .standings-wrap {
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .standings-table th {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .standings-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        .standings-table tr:last-child td { border-bottom: none; }
+
+        .standings-table tr.is-first {
+            background: linear-gradient(90deg, rgba(255, 110, 199, 0.18), rgba(255, 110, 199, 0.06));
+            box-shadow: inset 0 0 18px rgba(255, 110, 199, 0.24);
+        }
+
+        .standings-pos {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--text-muted);
+            width: 34px;
+        }
+
+        .standings-table tr.is-first .standings-pos {
+            color: #ff9ad8;
+            text-shadow: 0 0 10px rgba(255, 110, 199, 0.75);
+        }
+
+        .standings-ship {
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .standings-you {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            color: var(--cyan);
+            margin-left: 5px;
+        }
+
+        .standings-team {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .standings-logo {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .standings-logo svg { width: 15px; height: 15px; display: block; }
+
+        .standings-time-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .standings-alpha {
+            display: inline-block;
+            margin-left: 6px;
+            color: #ffb8e4;
+            font-weight: 800;
+            text-shadow: 0 0 8px rgba(255, 110, 199, 0.9), 0 0 18px rgba(255, 110, 199, 0.55);
+        }
+
         .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
         .btn-secondary {
             padding: 11px 15px;
@@ -806,6 +908,20 @@
                     <div class="stat-box"><div class="hud-label">Total Time</div><div class="hud-value accent" id="statTotal">00.00</div></div>
                     <div class="stat-box"><div class="hud-label">Best Lap</div><div class="hud-value" id="statBest">--.--</div></div>
                     <div class="stat-box"><div class="hud-label">Score</div><div class="hud-value" id="statScore">0</div></div>
+                </div>
+
+                <div class="standings-wrap hidden" id="modalStandings">
+                    <table class="standings-table" aria-label="Tabla de clasificación">
+                        <thead>
+                            <tr>
+                                <th>Pos</th>
+                                <th>Nave</th>
+                                <th>Escudería</th>
+                                <th style="text-align:right;">Tiempo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="standingsBody"></tbody>
+                    </table>
                 </div>
 
                 <div class="modal-actions">
@@ -1071,7 +1187,7 @@
             { id: 'aegis', code: '02', name: 'Aegis Bastion', team: 'Ironclad Works', logo: 'shield', role: 'Wide armored catamaran hull with reinforced shield fins.', accent: '#68d8ff', hullColor: 0x182430, trimColor: 0x68d8ff, cockpitColor: 0xffd166, stats: { speed: 78, handling: 84, boost: 90 }, thrusterOffsets: [[-1.95, 0.0, -2.2], [1.95, 0.0, -2.2]] },
             { id: 'kunoichi', code: '03', name: 'Kunoichi Dart', team: 'Kage Motors', logo: 'blade', role: 'Needle fuselage and forward canards built for surgical cornering.', accent: '#ff4d8d', hullColor: 0x1b1119, trimColor: 0xff4d8d, cockpitColor: 0xffa6d8, stats: { speed: 94, handling: 92, boost: 74 }, thrusterOffsets: [[0, 0.05, -2.9]] },
             { id: 'helios', code: '04', name: 'Helios Prism', team: 'Solstice Racing', logo: 'prism', role: 'Octagonal crystal core flanked by floating solar vanes.', accent: '#ffd166', hullColor: 0x262116, trimColor: 0xffd166, cockpitColor: 0xffffff, stats: { speed: 85, handling: 80, boost: 96 }, thrusterOffsets: [[-1.3, 0.2, -2.0], [1.3, 0.2, -2.0], [0, -0.4, -2.1]] },
-            { id: 'leviathan', code: '05', name: 'Leviathan Hauler', team: 'Blanc Aero Atelier', logo: 'trident', role: 'Grand-touring blanco perla con líneas limpias, alerones de barrido y empuje de precisión.', accent: '#e6f4ff', hullColor: 0xf3f6fb, trimColor: 0x7ce8ff, cockpitColor: 0x0d1522, stats: { speed: 86, handling: 82, boost: 98 }, thrusterOffsets: [[-1.35, 0.12, -2.6], [1.35, 0.12, -2.6], [0, 0.02, -2.75]] },
+            { id: 'leviathan', code: '05', name: 'Leviathan Hauler', team: 'Blanc Aero Atelier', logo: 'trident', role: 'Hipernave de perfil en aguja, alas de barrido con filo luminoso, góndolas afiladas y aro estabilizador trasero en blanco con celeste.', accent: '#7ce8ff', hullColor: 0xf4f8fc, trimColor: 0x38bdf8, cockpitColor: 0x0b192c, stats: { speed: 86, handling: 82, boost: 98 }, thrusterOffsets: [[-1.1, 0.08, -2.75], [1.1, 0.08, -2.75], [0, 0.08, -2.95]] },
             { id: 'zephyr', code: '06', name: 'Zephyr Glider', team: 'AeroFlow Lab', logo: 'chevron', role: 'Curved gull wings and slender tail for effortless slipstream flow.', accent: '#72efdd', hullColor: 0x122224, trimColor: 0x72efdd, cockpitColor: 0xff6ec7, stats: { speed: 90, handling: 95, boost: 78 }, thrusterOffsets: [[-0.85, 0.15, -2.4], [0.85, 0.15, -2.4]] },
             { id: 'oni', code: '07', name: 'Oni Ronin', team: 'Crimson Dojo', logo: 'crest', role: 'Asymmetric samurai crest with a katana wingtip blade.', accent: '#ff3b5c', hullColor: 0x221015, trimColor: 0xff3b5c, cockpitColor: 0xffd166, stats: { speed: 92, handling: 88, boost: 85 }, thrusterOffsets: [[-1.1, 0.1, -2.3], [1.35, 0.25, -2.3]] },
             { id: 'nova', code: '08', name: 'Nova Ring', team: 'Orbital Syndicate', logo: 'orbit', role: 'Gyroscopic containment ring orbiting a central cockpit.', accent: '#f78cff', hullColor: 0x1a1426, trimColor: 0xf78cff, cockpitColor: 0x7ce8ff, stats: { speed: 86, handling: 90, boost: 92 }, thrusterOffsets: [[0, 0, -2.2]] },
@@ -1241,22 +1357,22 @@
             const isVespera = shipDef.id === 'vespera';
             const hullMat = new THREE.MeshStandardMaterial({
                 color: shipDef.hullColor,
-                metalness: isLeviathan ? 0.42 : (isVespera ? 0.28 : 0.78),
-                roughness: isLeviathan ? 0.18 : (isVespera ? 0.34 : 0.28)
+                metalness: isLeviathan ? 0.35 : (isVespera ? 0.28 : 0.78),
+                roughness: isLeviathan ? 0.22 : (isVespera ? 0.34 : 0.28)
             });
             const trimMat = new THREE.MeshStandardMaterial({
                 color: shipDef.trimColor,
                 emissive: isVespera ? 0xffffff : shipDef.trimColor,
-                emissiveIntensity: isLeviathan ? 0.35 : (isVespera ? 0.22 : 0.55),
+                emissiveIntensity: isLeviathan ? 0.65 : (isVespera ? 0.22 : 0.55),
                 metalness: isVespera ? 0.35 : 0.72,
                 roughness: isVespera ? 0.22 : 0.18
             });
             const canopyMat = new THREE.MeshStandardMaterial({
                 color: shipDef.cockpitColor,
                 emissive: isVespera ? 0x090d16 : shipDef.cockpitColor,
-                emissiveIntensity: isLeviathan ? 0.12 : (isVespera ? 0.08 : 0.35),
-                metalness: 0.9,
-                roughness: 0.08
+                emissiveIntensity: isLeviathan ? 0.38 : (isVespera ? 0.08 : 0.35),
+                metalness: 0.92,
+                roughness: 0.06
             });
             const flameMat = new THREE.MeshBasicMaterial({ color: shipDef.trimColor, transparent: true, opacity: 0.88 });
             const addPart = (geo, mat, pos = [0,0,0], rot = [0,0,0], scale = [1,1,1]) => {
@@ -1297,23 +1413,21 @@
                     break;
                 }
                 case 'leviathan': {
-                    const accentDarkMat = new THREE.MeshStandardMaterial({ color: 0x1b2230, metalness: 0.7, roughness: 0.28 });
-                    addPart(new THREE.ConeGeometry(1.05, 6.4, 6), hullMat, [0, 0.05, 0.55], [Math.PI / 2, Math.PI / 6, 0], [1.05, 1, 0.58]);
-                    addPart(new THREE.BoxGeometry(1.75, 0.52, 4.4), hullMat, [0, 0.05, -0.45]);
-                    addPart(new THREE.BoxGeometry(0.28, 0.12, 5.2), trimMat, [0, 0.34, 0.35]);
-                    addPart(new THREE.BoxGeometry(1.85, 0.16, 0.9), accentDarkMat, [0, -0.24, -2.25]);
-                    addPart(new THREE.BoxGeometry(6.2, 0.13, 1.75), hullMat, [0, -0.04, -0.85]);
-                    addPart(new THREE.BoxGeometry(2.6, 0.1, 0.65), trimMat, [-2.4, 0.04, -0.25], [0, 0.38, 0]);
-                    addPart(new THREE.BoxGeometry(2.6, 0.1, 0.65), trimMat, [2.4, 0.04, -0.25], [0, -0.38, 0]);
-                    addPart(new THREE.CylinderGeometry(0.42, 0.54, 3.1, 14), hullMat, [-1.35, 0.12, -1.15], [Math.PI / 2, 0, 0]);
-                    addPart(new THREE.CylinderGeometry(0.42, 0.54, 3.1, 14), hullMat, [1.35, 0.12, -1.15], [Math.PI / 2, 0, 0]);
-                    const ringL = addPart(new THREE.TorusGeometry(0.54, 0.07, 10, 24), trimMat, [-1.35, 0.12, -2.62]);
-                    const ringR = addPart(new THREE.TorusGeometry(0.54, 0.07, 10, 24), trimMat, [1.35, 0.12, -2.62]);
-                    addPart(new THREE.BoxGeometry(3.4, 0.12, 0.72), hullMat, [0, 0.86, -2.25]);
-                    addPart(new THREE.BoxGeometry(0.14, 0.9, 0.95), accentDarkMat, [-1.35, 0.44, -2.15], [0.22, 0, 0]);
-                    addPart(new THREE.BoxGeometry(0.14, 0.9, 0.95), accentDarkMat, [1.35, 0.44, -2.15], [0.22, 0, 0]);
-                    addPart(new THREE.SphereGeometry(0.58, 16, 12), canopyMat, [0, 0.42, 0.78], [0, 0, 0], [0.92, 0.58, 2.35]);
-                    animParts.spinners.push(ringL, ringR);
+                    const iceWhiteMat = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, metalness: 0.3, roughness: 0.2 });
+                    const skyCoreMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x38bdf8, emissiveIntensity: 0.35, metalness: 0.55, roughness: 0.28 });
+                    addPart(new THREE.ConeGeometry(0.82, 7.8, 6), hullMat, [0, 0.04, 0.75], [Math.PI / 2, 0, 0], [1.15, 0.42, 1.0]);
+                    addPart(new THREE.BoxGeometry(0.16, 0.09, 6.9), trimMat, [0, 0.32, 0.55]);
+                    addPart(new THREE.SphereGeometry(0.54, 16, 12), canopyMat, [0, 0.36, 1.05], [0.16, 0, 0], [0.84, 0.42, 2.75]);
+                    addPart(new THREE.BoxGeometry(5.8, 0.09, 1.85), iceWhiteMat, [0, -0.02, -0.75], [0, -0.18, 0]);
+                    addPart(new THREE.BoxGeometry(3.1, 0.07, 0.24), trimMat, [-2.55, 0.06, -0.15], [0, 0.46, 0.12]);
+                    addPart(new THREE.BoxGeometry(3.1, 0.07, 0.24), trimMat, [2.55, 0.06, -0.15], [0, -0.46, -0.12]);
+                    addPart(new THREE.ConeGeometry(0.42, 4.4, 6), skyCoreMat, [-1.65, 0.1, -0.85], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.ConeGeometry(0.42, 4.4, 6), skyCoreMat, [1.65, 0.1, -0.85], [Math.PI / 2, 0, 0]);
+                    addPart(new THREE.BoxGeometry(0.12, 1.35, 1.65), iceWhiteMat, [-1.1, 0.65, -2.05], [-0.34, 0, 0.38]);
+                    addPart(new THREE.BoxGeometry(0.12, 1.35, 1.65), iceWhiteMat, [1.1, 0.65, -2.05], [-0.34, 0, -0.38]);
+                    const haloRing = addPart(new THREE.TorusGeometry(1.62, 0.08, 12, 44), trimMat, [0, 0.1, -2.55]);
+                    const subRing = addPart(new THREE.TorusGeometry(1.18, 0.05, 10, 32), iceWhiteMat, [0, 0.1, -2.55], [Math.PI / 2.4, 0, 0]);
+                    animParts.spinners.push(haloRing, subRing);
                     break;
                 }
                 case 'zephyr':
@@ -1459,18 +1573,14 @@
                 case 'vespera': {
                     const magMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xfbcfe8, emissiveIntensity: 0.24, metalness: 0.35, roughness: 0.32 });
                     const coreStrutMat = new THREE.MeshStandardMaterial({ color: 0x0b0f19, metalness: 0.78, roughness: 0.28 });
-                    // Hiper-catamarán de morro partido con botalones gemelos inclinados
                     addPart(new THREE.ConeGeometry(0.44, 6.4, 5), hullMat, [-1.05, -0.04, 0.75], [Math.PI / 2, 0.12, 0]);
                     addPart(new THREE.ConeGeometry(0.44, 6.4, 5), hullMat, [1.05, -0.04, 0.75], [Math.PI / 2, -0.12, 0]);
-                    // Puente central suspendido y cabina angulada
                     addPart(new THREE.BoxGeometry(2.6, 0.22, 2.2), coreStrutMat, [0, 0.08, 0.15]);
                     addPart(new THREE.OctahedronGeometry(0.92, 1), canopyMat, [0, 0.48, 0.35], [0.22, 0, 0], [0.78, 0.56, 1.85]);
-                    // Cápsulas laterales magnéticas flotantes
                     addPart(new THREE.CylinderGeometry(0.36, 0.48, 3.8, 10), hullMat, [-2.45, 0.18, -0.65], [Math.PI / 2, 0, 0]);
                     addPart(new THREE.CylinderGeometry(0.36, 0.48, 3.8, 10), hullMat, [2.45, 0.18, -0.65], [Math.PI / 2, 0, 0]);
                     addPart(new THREE.BoxGeometry(1.5, 0.09, 0.32), trimMat, [-1.75, 0.14, -0.55]);
                     addPart(new THREE.BoxGeometry(1.5, 0.09, 0.32), trimMat, [1.75, 0.14, -0.55]);
-                    // Aletas dorsales en X y núcleo de plasma
                     addPart(new THREE.BoxGeometry(0.14, 1.75, 1.55), coreStrutMat, [-1.15, 0.92, -1.55], [-0.28, 0, 0.55]);
                     addPart(new THREE.BoxGeometry(0.14, 1.75, 1.55), coreStrutMat, [1.15, 0.92, -1.55], [-0.28, 0, -0.55]);
                     const gyroRing = addPart(new THREE.TorusGeometry(1.48, 0.11, 10, 36), trimMat, [0, 0.12, -2.45]);
@@ -2453,9 +2563,10 @@
             }
             rivalsGroup.clear();
             state.rivals = [0, 1, 2].map((rIdx) => {
-                const mesh = buildShipMesh(SHIPS[(state.shipIdx + rIdx + 2) % SHIPS.length]);
+                const ship = SHIPS[(state.shipIdx + rIdx + 2) % SHIPS.length];
+                const mesh = buildShipMesh(ship);
                 rivalsGroup.add(mesh);
-                return { progress: 0.015 * (rIdx + 1), lane: [-0.58, 0, 0.58][rIdx], speedFactor: 0.94 + rIdx * 0.032, mesh };
+                return { ship, progress: 0.015 * (rIdx + 1), lane: [-0.58, 0, 0.58][rIdx], speedFactor: 0.94 + rIdx * 0.032, finishTime: null, mesh };
             });
         }
 
@@ -2488,13 +2599,48 @@
             document.getElementById('hangarOverlay').classList.remove('hidden');
         }
 
+        function renderStandingsTable() {
+            const tbody = document.getElementById('standingsBody');
+            if (!tbody) return;
+            const playerShip = SHIPS[state.shipIdx];
+            const entries = [
+                { isPlayer: true, ship: playerShip, progress: state.progress, time: state.totalTime },
+                ...state.rivals.map((r) => ({
+                    isPlayer: false,
+                    ship: r.ship,
+                    progress: r.progress,
+                    time: r.finishTime !== null ? r.finishTime : (r.progress > 0.01 ? state.totalTime * (state.totalLaps / r.progress) : state.totalTime * 1.15)
+                }))
+            ];
+            entries.sort((a, b) => (Math.abs(b.progress - a.progress) > 0.05 ? b.progress - a.progress : a.time - b.time));
+            tbody.innerHTML = entries.map((entry, idx) => {
+                const isFirst = idx === 0;
+                const alphaBadge = isFirst ? `<span class="standings-alpha" aria-label="Primer lugar alfa">α</span>` : '';
+                return `
+                    <tr class="${isFirst ? 'is-first' : ''}">
+                        <td class="standings-pos">${String(idx + 1).padStart(2, '0')}</td>
+                        <td><div class="standings-ship">${entry.ship.name}${entry.isPlayer ? '<span class="standings-you">TÚ</span>' : ''}</div></td>
+                        <td><div class="standings-team"><span class="standings-logo">${renderTeamLogo(entry.ship)}</span><span>${entry.ship.team}</span></div></td>
+                        <td class="standings-time-cell">${formatSec(entry.time)}s${alphaBadge}</td>
+                    </tr>`;
+            }).join('');
+        }
+
         function showEndModal(type) {
             state.mode = type; AudioEngine.updateEngine(0, false, false);
             document.getElementById('modalOverlay').classList.remove('hidden');
-            const eyebrow = document.getElementById('modalEyebrow'), title = document.getElementById('modalTitle'), sub = document.getElementById('modalSubtitle'), stats = document.getElementById('modalStats'), primary = document.getElementById('modalPrimaryBtn');
-            if (type === 'paused') { eyebrow.textContent = 'PAUSED'; title.textContent = 'Engines Idling'; sub.textContent = 'Resume the race, restart the circuit, or return to the 3D hangar.'; stats.classList.add('hidden'); primary.textContent = 'RESUME'; }
-            else if (type === 'finished') { eyebrow.textContent = 'CIRCUIT COMPLETE'; title.textContent = 'Finish Line'; sub.textContent = `All ${state.totalLaps} laps completed. Best lap persisted locally.`; stats.classList.remove('hidden'); primary.textContent = 'RACE AGAIN'; }
-            else { eyebrow.textContent = 'HULL BREACH'; title.textContent = 'Ship Wrecked'; sub.textContent = 'Use EMP pulses to shatter mines and thread cyan boost gates.'; stats.classList.remove('hidden'); primary.textContent = 'RETRY'; }
+            const eyebrow = document.getElementById('modalEyebrow'), title = document.getElementById('modalTitle'), sub = document.getElementById('modalSubtitle'), stats = document.getElementById('modalStats'), standings = document.getElementById('modalStandings'), primary = document.getElementById('modalPrimaryBtn');
+            if (type === 'paused') {
+                eyebrow.textContent = 'PAUSED'; title.textContent = 'Engines Idling'; sub.textContent = 'Resume the race, restart the circuit, or return to the 3D hangar.';
+                stats.classList.add('hidden'); standings.classList.add('hidden'); primary.textContent = 'RESUME';
+            } else if (type === 'finished') {
+                eyebrow.textContent = 'CIRCUIT COMPLETE'; title.textContent = 'Finish Line'; sub.textContent = `All ${state.totalLaps} laps completed. Clasificación final del circuito.`;
+                stats.classList.remove('hidden'); standings.classList.remove('hidden'); primary.textContent = 'RACE AGAIN';
+                renderStandingsTable();
+            } else {
+                eyebrow.textContent = 'HULL BREACH'; title.textContent = 'Ship Wrecked'; sub.textContent = 'Use EMP pulses to shatter mines and thread cyan boost gates.';
+                stats.classList.remove('hidden'); standings.classList.add('hidden'); primary.textContent = 'RETRY';
+            }
             document.getElementById('statTotal').textContent = formatSec(state.totalTime);
             document.getElementById('statBest').textContent = formatSec(state.bestLap);
             document.getElementById('statScore').textContent = String(Math.round(state.score));
@@ -2594,6 +2740,7 @@
                     const r = state.rivals[rIdx];
                     const paceMod = 0.985 + Math.sin(state.totalTime * 0.45 + rIdx * 2.1) * 0.032;
                     r.progress += (state.speed * 1.35 * r.speedFactor * paceMod * dt) / curveLen;
+                    if (r.finishTime === null && r.progress >= state.totalLaps) r.finishTime = state.totalTime;
                     const rMod = r.progress % 1, rPt = trackCurve.getPointAt(rMod), rTan = trackCurve.getTangentAt(rMod).normalize();
                     const rRight = new THREE.Vector3().crossVectors(rTan, worldUp).normalize(), rNormal = new THREE.Vector3().crossVectors(rRight, rTan).normalize();
                     r.mesh.position.copy(rPt).addScaledVector(rRight, r.lane * TRACK_HALF_WIDTH).addScaledVector(rNormal, 3.2);
@@ -2815,4 +2962,3 @@
     </script>
 </body>
 </html>
-```[cite: 4]
